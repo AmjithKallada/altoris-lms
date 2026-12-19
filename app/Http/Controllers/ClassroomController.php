@@ -11,9 +11,18 @@ class ClassroomController extends Controller {
     return view('classes.index', ['classes' => $classes, 'teachers' => User::where('school_id', $u->school_id)->where('role', 'teacher')->orderBy('name')->get()]);
   }
   public function store(Request $r) {
-    $d = $r->validate(['name' => 'required', 'teacher_id' => ['nullable', \Illuminate\Validation\Rule::exists('users', 'id')->where('school_id', auth()->user()->school_id)->where('role', 'teacher')], 'fee_amount' => 'nullable|numeric|min:0']);
+    $d = $r->validate(['name' => 'required', 'capacity' => 'required|integer|min:1',
+      'teacher_id' => ['nullable', \Illuminate\Validation\Rule::exists('users', 'id')->where('school_id', auth()->user()->school_id)->where('role', 'teacher')],
+      'fee_amount' => 'nullable|numeric|min:0']);
     Classroom::create($d);
     return back();
+  }
+  public function updateCapacity(Request $r, Classroom $classroom) {
+    $classroom->authorizeAccess();
+    $minimum = max(1, $classroom->students()->count());
+    $d = $r->validate(['capacity' => 'required|integer|min:'.$minimum]);
+    $classroom->update($d);
+    return back()->with('ok', 'Class capacity updated.');
   }
   public function show(Request $r, Classroom $classroom) {
     $classroom->authorizeView();

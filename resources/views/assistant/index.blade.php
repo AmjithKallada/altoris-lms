@@ -48,7 +48,7 @@
           I agree to send these notes to OpenAI for drafting. I have removed student names and sensitive information.</label>
         @else<p class="mut">AI drafting can be enabled by the system administrator. Local templates are available now.</p>@endif
         <button type="submit">Create draft</button>
-        <p data-draft-status role="status" aria-live="polite">{{ $errors->first() }}</p>
+        <p data-draft-status role="status" aria-live="polite"></p>
         <label class="f">Editable draft<textarea name="result" rows="6" data-draft-result>{{ session('draft') }}</textarea></label>
         <button type="button" class="alt" data-copy-draft>Copy draft</button>
       </form>

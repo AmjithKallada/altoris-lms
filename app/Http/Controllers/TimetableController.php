@@ -1,6 +1,6 @@
 <?php
 namespace App\Http\Controllers;
-use App\Models\{Classroom, School, WeeklyTimetable};
+use App\Models\{Classroom, School, SchoolCalendarClosure, WeeklyTimetable};
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -18,11 +18,16 @@ class TimetableController extends Controller {
     $week = self::week($r);
     $schedule = $classroom->timetables()->whereDate('week_start', $week->toDateString())
       ->with(['slots.assignment.course', 'slots.assignment.teacher'])->first();
+    $closures = SchoolCalendarClosure::where('school_id', $classroom->school_id)
+      ->whereDate('date', '>=', $week->toDateString())
+      ->whereDate('date', '<=', $week->copy()->addDays(6)->toDateString())
+      ->get()->keyBy(fn ($closure) => $closure->date->toDateString());
     if (auth()->user()->role === 'teacher' && $classroom->teacher_id != auth()->id() && $schedule?->status !== 'published') $schedule = null;
     $canEdit = ($r->user()->role === 'admin' || $classroom->teacher_id == $r->user()->id) && now()->lt($week);
     $canPlan = auth()->user()->role === 'admin' || $classroom->teacher_id == auth()->id();
     $message = $schedule?->status === 'published' ? TimetableMessage::text($classroom, $schedule) : null;
-    return ['week' => $week, 'schedule' => $schedule, 'canEditSchedule' => $canEdit, 'canPlanSchedule' => $canPlan, 'timetableMessage' => $message];
+    return ['week' => $week, 'schedule' => $schedule, 'closures' => $closures,
+      'canEditSchedule' => $canEdit, 'canPlanSchedule' => $canPlan, 'timetableMessage' => $message];
   }
   public function send(Request $r, Classroom $classroom) {
     $classroom->authorizeAccess();

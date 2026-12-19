@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('content')
 <div class="row"><div style="margin-right:auto"><h2>Fees &amp; Payments</h2><p class="sub" style="margin:0">Invoice students, collect payments, send reminders and receipts.</p></div>
+@if(auth()->user()->role === 'admin')<a class="btn alt" href="/fees/calendar">Calendar</a>@endif
 @if($hasStudents)<button class="alt" id="genBtn">⟳ Bill this period</button><button id="addFeeBtn"><svg class="i"><use href="#i-rupee"/></svg> Add fee</button>@endif</div>
 @if(!$hasClasses)<div class="card" style="text-align:center;margin-top:16px"><h3>No @tl('classes') yet</h3><p class="mut">Fees are billed to students. Create a @tl('class') and add students first.</p><a class="btn" href="/classes">Go to @t('classes')</a></div>
 @elseif(!$hasStudents)<div class="card" style="text-align:center;margin-top:16px"><h3>No students yet</h3><p class="mut">Add students to a @tl('class') — they will appear here, ready to be billed.</p><a class="btn" href="/classes">Add students</a></div>
@@ -27,7 +28,7 @@
 @forelse($fees as $f)<tr class="frow"><td>@include('partials.avatar', ['n' => $f->student->name]){{ $f->student->name }}</td><td>{{ $f->classroom->name ?? '' }}</td><td>{{ $f->title }}</td>
 <td>₹{{ number_format($f->amount, 2) }}</td><td>₹{{ number_format($f->paid, 2) }}<div class="pbar"><i style="width:{{ $f->amount > 0 ? round($f->paid * 100 / $f->amount) : 0 }}%"></i></div></td><td><b>₹{{ number_format($f->balance, 2) }}</b></td>
 <td>{{ $f->due_date->format('d M Y') }}</td><td><span class="badge b-{{ $f->status }}">{{ ucfirst($f->status) }}</span></td>
-<td>@foreach($f->payments as $p)<a href="{{ URL::signedRoute('receipt', $p) }}" target="_blank">{{ $p->receipt_no }}</a> <a href="#" class="sendR mut" data-id="{{ $p->id }}" title="Send to parent">✉</a><br>@endforeach</td>
+<td>@foreach($f->payments as $p)<a href="{{ URL::signedRoute('receipt', $p) }}" target="_blank" rel="noopener" title="View and share receipt">{{ $p->receipt_no }}</a> <a href="{{ URL::signedRoute('receipt.download', $p) }}" title="Download PDF">PDF</a> <a href="#" class="sendR mut" data-id="{{ $p->id }}" title="Send receipt to parent">✉</a><br>@endforeach</td>
 <td style="white-space:nowrap">@if($f->balance > 0)<button class="sm payBtn" data-id="{{ $f->id }}" data-who="{{ $f->student->name }} — {{ $f->title }}" data-bal="{{ $f->balance }}">Collect</button> <button class="sm alt remBtn" data-id="{{ $f->id }}">Remind</button>@endif</td></tr>
 @empty<tr><td colspan="10" class="mut">No matching fees.</td></tr>@endforelse</table>{{ $fees->links() }}</div>
 
@@ -83,7 +84,7 @@ $('.payBtn').click(function(){const d=$(this).data();$('#p_fee').val(d.id);$('#p
 $('#savePay').click(()=>post('/fees/'+$('#p_fee').val()+'/pay',{amount:$('#p_amt').val(),method:$('#p_method').val(),paid_on:$('#p_date').val(),note:$('#p_note').val(),send:$('#p_send').is(':checked')?1:0,channels:ch()},()=>{confetti();setTimeout(()=>location.reload(),2000)}));
 $('.remBtn').click(function(){post('/fees/'+$(this).data('id')+'/remind',{channels:ch()})});
 $('.sendR').click(function(e){e.preventDefault();post('/receipts/'+$(this).data('id')+'/send',{channels:ch()})});
-const all=s=>confirm('Send reminders to all parents with '+(s=='all'?'unpaid':'overdue')+' fees?')&&post('/fees/remind-all',{scope:s,channels:ch(),class_id:'{{ request('class_id') }}'});
+const all=s=>confirmAction('Send reminders to all parents with '+(s=='all'?'unpaid':'overdue')+' fees?').then(confirmed=>{if(confirmed)post('/fees/remind-all',{scope:s,channels:ch(),class_id:'{{ request('class_id') }}'})});
 $('#remOver').click(()=>all('overdue'));$('#remAll').click(()=>all('all'));
 </script>
 @endpush

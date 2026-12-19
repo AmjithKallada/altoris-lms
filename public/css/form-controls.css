@@ -1,0 +1,104 @@
+:is(.workspace,.company-workspace,.auth-cosmos,.product-site,.public-cosmos) :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="file"]):not([type="range"]):not([type="color"]),
+  select,
+  textarea
+) {
+  box-sizing:border-box;
+  min-height:44px;
+  padding:11px 14px;
+  border:1.5px solid var(--bd,var(--line,#dbe5f3));
+  border-radius:13px;
+  color:var(--ink,#182947);
+  background-color:var(--card,#fff);
+  font:inherit;
+  transition:border-color .18s,box-shadow .18s;
+}
+
+:is(.workspace,.company-workspace,.auth-cosmos,.product-site,.public-cosmos) :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="file"]):not([type="range"]):not([type="color"]),
+  select,
+  textarea
+):focus {
+  outline:0;
+  border-color:var(--pri,var(--blue,var(--accent,#4f46e5)));
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--pri,var(--blue,var(--accent,#4f46e5))) 18%,transparent);
+}
+
+:is(.workspace,.company-workspace,.auth-cosmos,.product-site,.public-cosmos) select {
+  appearance:none;
+  padding-right:38px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 12px center;
+}
+
+:is(.workspace,.company-workspace,.auth-cosmos,.product-site,.public-cosmos) textarea {
+  min-height:90px;
+  resize:vertical;
+}
+
+.workspace label.f,
+.company-workspace form label,
+.auth-cosmos .auth-field,
+.product-site .contact-form label,
+.public-cosmos form label {
+  color:var(--mut,#526582);
+  font-size:13px;
+  font-weight:700;
+}
+
+:is(.workspace,.company-workspace,.auth-cosmos,.product-site,.public-cosmos) form :is(button,.btn,.site-button,.primary,.secondary):not(.sm) {
+  display:inline-flex;
+  min-height:44px;
+  padding:10px 18px;
+  box-sizing:border-box;
+  border-radius:13px;
+  font-family:inherit;
+  font-size:15px;
+  font-weight:700;
+  line-height:1.2;
+  align-items:center;
+  justify-content:center;
+}
+
+.field-error {
+  display:block;
+  margin-top:5px;
+  color:var(--bad,#b91c1c);
+  font-size:12px;
+  font-weight:700;
+  line-height:1.4;
+}
+
+.field-error[hidden],
+.validation-summary[hidden],
+.capacity-approval[hidden] {
+  display:none !important;
+}
+
+.validation-summary {
+  margin:0 0 16px;
+  padding:12px 16px;
+  border:1px solid color-mix(in srgb,var(--bad,#b91c1c) 32%,transparent);
+  border-radius:12px;
+  color:var(--bad,#b91c1c);
+  background:color-mix(in srgb,var(--bad,#b91c1c) 7%,var(--card,#fff));
+}
+
+.validation-summary strong {
+  display:block;
+  margin-bottom:5px;
+}
+
+.validation-summary ul {
+  margin:0;
+  padding-left:20px;
+}
+
+.validation-summary li+li {
+  margin-top:4px;
+}
+
+:is(.workspace,.company-workspace,.auth-cosmos,.product-site,.public-cosmos) :is(input,select,textarea)[aria-invalid="true"] {
+  border-color:var(--bad,#b91c1c);
+}

@@ -10,5 +10,5 @@
   </select></label>
   <label class="f">Start<input type="time" name="slots[{{ $index }}][start]" value="{{ $slot['start'] ?? '09:00' }}" required></label>
   <label class="f">End<input type="time" name="slots[{{ $index }}][end]" value="{{ $slot['end'] ?? '10:00' }}" required></label>
-  <button type="button" class="danger sm remove-slot">Remove</button>
+  <div class="slot-action"><span class="slot-action-label">Action</span><button type="button" class="danger sm remove-slot">Remove</button></div>
 </div>

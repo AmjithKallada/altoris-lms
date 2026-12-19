@@ -70,8 +70,12 @@ document.getElementById('manageForm').addEventListener('submit',e=>{
 });
 document.getElementById('toggleSchool').addEventListener('click',e=>{
   const active=Number(e.currentTarget.dataset.on);
-  if(active || confirm('Suspend this school? Its users will be logged out.'))
+  if(active) {
     post('/super/schools/'+selectedSchool,{active},refreshDirectory);
+  } else {
+    confirmAction('Suspend this school? Its users will be logged out.')
+      .then(confirmed=>{if(confirmed)post('/super/schools/'+selectedSchool,{active},refreshDirectory)});
+  }
 });
 document.getElementById('newSchool').addEventListener('click',()=>document.getElementById('newSchoolDialog').showModal());
 document.getElementById('newSchoolForm').addEventListener('submit',e=>{

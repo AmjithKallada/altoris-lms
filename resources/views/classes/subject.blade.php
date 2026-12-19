@@ -6,7 +6,7 @@
   <div class="chips"><span class="chip w">{{ $students->count() }} students</span><span class="chip w">Subject teacher · read-only</span></div>
 </div></div>
 <div class="tabbar"><div class="tabs" id="subjectTabs">
-  @foreach(['overview' => 'Overview', 'people' => 'People', 'attendance' => 'Attendance', 'gradebook' => 'Gradebook', 'notes' => 'Notes', 'timetable' => 'Timetable', 'feedback' => 'Feedback'] as $key => $label)
+  @foreach(['overview' => 'Overview', 'people' => 'People', 'attendance' => 'Attendance', 'gradebook' => 'Gradebook', 'notes' => 'Notes', 'timetable' => 'Timetable', 'calendar' => 'Calendar', 'feedback' => 'Feedback'] as $key => $label)
   <a href="#{{ $key }}" data-subject-tab="{{ $key }}">{{ $label }}</a>
   @endforeach
 </div></div>
@@ -40,6 +40,7 @@
   @if($notes->nextPageUrl())<a class="btn alt" href="{{ $notes->nextPageUrl() }}#notes">More notes</a>@endif
 </div></section>
 <section data-subject-panel="timetable" id="timetable">@include('classes._timetable')</section>
+<section data-subject-panel="calendar" id="calendar">@include('partials.calendar', ['endpoint' => '/classes/'.$classroom->id.'/calendar/events'])</section>
 <section data-subject-panel="feedback" id="feedback">@include('feedback._class', ['types' => $feedbackTypes])</section>
 <script>
 (() => {

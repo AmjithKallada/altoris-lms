@@ -1,4 +1,12 @@
 <div class="card">
+  <h3>Class capacity</h3>
+  <p class="mut">{{ $students->count() }} active students are enrolled. Admissions above capacity require an explicit admin approval.</p>
+  <form method="post" action="/classes/{{ $classroom->id }}/capacity">@csrf
+    <div class="row"><label class="f">Maximum students<input name="capacity" type="number" min="{{ max(1, $students->count()) }}" step="1" value="{{ $classroom->capacity }}" required></label></div>
+    <button>Save capacity</button>
+  </form>
+</div>
+<div class="card">
   <h3>Class teacher</h3><p class="mut">The class teacher can manage class records and prepare weekly timetables.</p>
   <form method="post" action="/classes/{{ $classroom->id }}/teacher">@csrf
     <div class="row"><label class="f">Class teacher<select name="teacher_id"><option value="">Unassigned</option>

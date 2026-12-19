@@ -99,26 +99,73 @@ async function main() {
   await evaluate('document.querySelector("[data-theme-toggle]").click()');
   assert(await evaluate('["light","dark"].includes(document.documentElement.dataset.theme)'), 'theme toggle');
   await go('/fees', '#addFeeBtn');
+  const paginationLayout = await evaluate('(()=>{const nav=document.createElement("nav");nav.setAttribute("role","navigation");nav.setAttribute("aria-label","Pagination Navigation");nav.innerHTML=\'<div class="sm:hidden"><span>« Previous</span><a>Next »</a></div><div class="hidden sm:flex-1 sm:flex sm:gap-2 sm:items-center sm:justify-between"><div><p>Showing 1 to 50 of 54 results</p></div><div><span class="inline-flex"><span aria-disabled="true"><span><svg class="w-5 h-5" viewBox="0 0 20 20"><path d="M12 4 4 10l8 6"></path></svg></span></span></span></div></div>\';document.querySelector("main").append(nav);const r=nav.getBoundingClientRect(),icon=nav.querySelector("svg").getBoundingClientRect(),display=getComputedStyle(nav.children[1]).display;const result={height:r.height,iconWidth:icon.width,iconHeight:icon.height,desktop:display,mobile:getComputedStyle(nav.children[0]).display};nav.remove();return result})()');
+  assert(paginationLayout.height <= 60 && paginationLayout.iconWidth <= 20 && paginationLayout.iconHeight <= 20
+    && paginationLayout.desktop === 'flex' && paginationLayout.mobile === 'none',
+  'fee pagination should stay compact and constrain its icons');
   await evaluate('document.querySelector("#addFeeBtn").click(); document.querySelector("#f_search").value="Student"; document.querySelector("#f_search").dispatchEvent(new Event("input",{bubbles:true}))');
   await waitFor(() => evaluate('document.querySelectorAll("#f_stu option").length > 1'), 'fee student search');
   await evaluate('document.querySelector("#feeDlg").close()');
   await go('/classes/1', '#markAllPresent');
+  assert(await evaluate('(()=>{const tabs=document.querySelector(".tabbar"),header=document.querySelector(".tb"),rect=tabs.getBoundingClientRect();return getComputedStyle(tabs).position==="sticky"&&rect.top>=header.getBoundingClientRect().bottom-1&&rect.top<window.innerHeight})()'), 'class tabs should remain visible on direct tab links');
   await evaluate('document.querySelector(\'.tabs [data-t="attendance"]\').click(); document.querySelector("#markAllPresent").click(); document.querySelector("#saveA").click()');
   await waitFor(() => evaluate('document.querySelector("#attendanceStatus").textContent.includes("up to date")'), 'attendance save');
   await evaluate('document.querySelector(\'.tabs [data-t="feedback"]\').click()');
   assert(await evaluate('!document.querySelector("#feedback").classList.contains("tab") || document.querySelector("#feedback").classList.contains("on")'), 'feedback tab');
+  await evaluate('document.querySelector(\'.tabs [data-t="notes"]\').click(); document.querySelector("#nNew").click(); document.querySelector("#nStudentToggle").click()');
+  const noteStudentPicker = await evaluate('(()=>{const options=[...document.querySelectorAll("[data-student-option]")],search=document.querySelector("#nStudentSearch"),first=options[0],second=options[1];search.value="Test";search.dispatchEvent(new Event("input",{bubbles:true}));const filtered=!first.hidden&&second.hidden;first.querySelector("input").click();search.value="";search.dispatchEvent(new Event("input",{bubbles:true}));second.querySelector("input").click();return {filtered,selected:document.querySelectorAll(".n-student-option:checked").length,label:document.querySelector("#nStudentToggle").textContent}})()');
+  assert(noteStudentPicker.filtered && noteStudentPicker.selected === 2 && noteStudentPicker.label === '2 students selected', 'note student picker should search and select multiple students');
+  await evaluate('document.querySelector(\'.tabs [data-t="calendar"]\').click()');
+  await waitFor(() => evaluate('document.querySelector("[data-calendar-status]").textContent.includes("this month.")'), 'class calendar events');
+  assert(await evaluate('document.querySelectorAll("[data-calendar-grid] .calendar-day").length >= 28'), 'class calendar month grid');
+  assert(await evaluate('(()=>{const day=document.querySelector("[data-calendar-grid] .calendar-day"),widget=document.querySelector("[data-calendar-widget]");return getComputedStyle(day).backgroundImage==="none"&&getComputedStyle(day).backgroundColor===getComputedStyle(widget).backgroundColor})()'), 'calendar day backgrounds should use the neutral surface, not the school brand gradient');
+  await evaluate('document.querySelector("[data-calendar-closure-open]").click(); document.querySelector("[name=closure_mode][value=early_close]").click(); document.querySelector("[data-closure-time]").value="13:00"; document.querySelector("[data-closure-title]").value="Smoke early closure"; document.querySelector("[data-closure-save]").click()');
+  await waitFor(() => evaluate('[...document.querySelectorAll(".calendar-event-title")].some(e=>e.textContent==="Smoke early closure")'), 'early closure appears on the calendar');
+  assert(await evaluate('document.querySelector(".calendar-event.event-early-closure") !== null'), 'early closure event is styled and listed');
+  await evaluate('document.querySelector("[data-calendar-closure-remove]").click()');
+  await waitFor(() => evaluate('document.querySelector("#confirmDialog").open'), 'closure removal confirmation');
+  await evaluate('document.querySelector("#confirmAccept").click()');
+  await waitFor(() => evaluate('![...document.querySelectorAll(".calendar-event-title")].some(e=>e.textContent==="Smoke early closure")'), 'closure removal updates the calendar');
+  await evaluate('document.querySelector(\'.tabs [data-t="timetable"]\').click()');
+  const timetableClosureDate = await evaluate('(()=>{const button=document.querySelector("[data-timetable-closure-open]");return {date:button.dataset.timetableClosureOpen,count:document.querySelectorAll("[data-timetable-closure-open]").length}})()');
+  assert(timetableClosureDate.count === 7, 'school admin should have a leave action on every timetable day');
+  await evaluate('document.querySelector("[data-timetable-closure-open]").click()');
+  await waitFor(() => evaluate('document.querySelector("[data-calendar-closure-dialog]").open'), 'timetable leave form opens');
+  assert(await evaluate('(()=>{const dialog=document.querySelector("[data-calendar-closure-dialog]"),rect=dialog.getBoundingClientRect();return rect.width>0&&rect.height>0&&getComputedStyle(dialog).display!=="none"})()'), 'timetable leave form should be visible outside the hidden calendar tab');
+  assert(await evaluate('document.querySelector("[data-closure-date]").value') === timetableClosureDate.date, 'timetable leave form should use the selected day');
+  await evaluate('document.querySelector("[data-closure-title]").value="Smoke timetable leave"; document.querySelector("[data-closure-save]").click()');
+  await waitFor(() => evaluate('document.querySelector(".closed-day strong")?.textContent==="Smoke timetable leave"'), 'leave created from the weekly timetable');
+  await go('/classes/1/timetable/edit', '#timetableForm');
+  const removeButtonOffset = await evaluate('(()=>{const row=document.querySelector(".slot-input"),field=row.querySelector("input[type=time]").getBoundingClientRect(),button=row.querySelector(".remove-slot").getBoundingClientRect();return Math.abs(field.top+field.height/2-button.top-button.height/2)})()');
+  assert(removeButtonOffset <= 6, 'timetable remove button should align with its time fields (offset: '+removeButtonOffset+'px)');
+  await go('/fees/calendar', '.calendar-widget');
+  await waitFor(() => evaluate('document.querySelector("[data-calendar-status]").textContent.includes("this month.")'), 'school payment calendar events');
   await cdp('Emulation.setDeviceMetricsOverride', {width:390, height:844, deviceScaleFactor:1, mobile:true});
   for (const url of ['/dashboard','/classes','/classes/1','/settings','/teachers','/fees','/assistant','/feedback']) {
     await go(url);
     const size = await evaluate('({scroll:document.documentElement.scrollWidth, width:window.innerWidth})');
     if (size.scroll > size.width + 2) failures.push('Mobile horizontal overflow ' + url + ': ' + JSON.stringify(size));
   }
+  await go('/classes/1/timetable/edit', '#timetableForm');
+  const mobileRemoveOffset = await evaluate('(()=>{const row=document.querySelector(".slot-input"),field=row.querySelector("input[type=time]").getBoundingClientRect(),button=row.querySelector(".remove-slot").getBoundingClientRect();return Math.abs(field.top+field.height/2-button.top-button.height/2)})()');
+  assert(mobileRemoveOffset <= 6, 'mobile timetable remove button should align with its time fields (offset: '+mobileRemoveOffset+'px)');
+  await cdp('Emulation.setDeviceMetricsOverride', {width:768, height:1024, deviceScaleFactor:1, mobile:false});
+  for (const url of ['/dashboard','/classes','/classes/1','/settings','/teachers','/fees','/assistant','/feedback']) {
+    await go(url);
+    const size = await evaluate('({scroll:document.documentElement.scrollWidth, width:window.innerWidth})');
+    if (size.scroll > size.width + 2) failures.push('Tablet horizontal overflow ' + url + ': ' + JSON.stringify(size));
+  }
+  await go('/classes/1', '#sAdd');
+  await evaluate('document.querySelector("#sAdd").click()');
+  assert(await evaluate('(()=>{const d=document.querySelector("#sDlg"),s=getComputedStyle(d);return s.display==="grid"&&s.gridTemplateColumns.split(" ").length===2})()'), 'student dialog should use two columns on tablets');
   await cdp('Emulation.clearDeviceMetricsOverride');
   await logout();
   await login('teacher', '/classes');
   await go('/classes/1/assistant', '[data-draft-form]');
   await logout();
   await login('super', '/super');
+  await go('/company/invoices/calendar', '.calendar-widget');
+  await waitFor(() => evaluate('document.querySelector("[data-calendar-status]").textContent.includes("this month.")'), 'super-admin payment calendar events');
   await go('/company/staff');
   await go('/company/support');
   if (failures.length) throw new Error(failures.join('\n'));

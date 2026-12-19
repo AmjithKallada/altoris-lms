@@ -46,11 +46,11 @@ function pv(){const c=COUNTS[SUPER?($('#a_type').val()||'all'):'all']||{admins:0
  $('#pv').text('In-app for '+st+' staff'+(sd?' · visible to '+sd+' student(s) on the portal':''));return {st,sd}}
 $('#a_aud,#a_type').on('change',pv);$('#a_msg').change(function(){$('#chs').prop('hidden',!this.checked)});
 $('#aNew').click(()=>{pv();$('#aDlg')[0].showModal()});
-$('#aSave').click(()=>{const n=pv(),msg=$('#a_msg').is(':checked')&&$('#mStu').is(':visible');
- if(msg&&!confirm('Message '+n.sd+' student(s)/guardian(s) now? This cannot be undone.'))return;
+$('#aSave').click(async()=>{const n=pv(),msg=$('#a_msg').is(':checked')&&$('#mStu').is(':visible');
+ if(msg&&!(await confirmAction('Message '+n.sd+' student(s)/guardian(s) now? This cannot be undone.')))return;
  post('/announcements',{title:$('#a_title').val(),body:$('#a_body').val(),type:$('#a_kind').val(),audience:$('#a_aud').val(),institution_type:SUPER?$('#a_type').val():'',expires_on:$('#a_exp').val(),
   pinned:$('#a_pin').is(':checked')?1:0,email_staff:$('#a_email').is(':checked')&&$('#mStaff').is(':visible')?1:0,message_students:msg?1:0,channels:$('.ach:checked').map((i,e)=>e.value).get()},()=>setTimeout(()=>location.reload(),900))});
-$('.delA').click(function(){if(confirm('Delete this announcement?'))post('/announcements/'+$(this).data('id')+'/delete',{},()=>setTimeout(()=>location.reload(),500))});
+$('.delA').click(async function(){if(await confirmAction('Delete this announcement?'))post('/announcements/'+$(this).data('id')+'/delete',{},()=>setTimeout(()=>location.reload(),500))});
 </script>@endpush
 @endif
 @endsection

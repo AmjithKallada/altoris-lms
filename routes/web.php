@@ -1,5 +1,5 @@
 <?php
-use App\Http\Controllers\{AttendanceController, AuthController, ClassroomController, NoteController, ScoreController, StudentController, TeacherController, DashboardController, FeeController, SettingsController, KudoController, PortalController, SuperController, TermController, AnnouncementController, SearchController};
+use App\Http\Controllers\{AttendanceController, AuthController, CalendarController, ClassroomController, NoteController, ScoreController, StudentController, TeacherController, DashboardController, FeeController, SettingsController, KudoController, PortalController, SuperController, TermController, AnnouncementController, SearchController};
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\{AcademicController, TimetableController};
@@ -18,6 +18,7 @@ Route::get('/features/{slug}', [\App\Http\Controllers\PublicSiteController::clas
 Route::get('/sitemap.xml', [\App\Http\Controllers\PublicSiteController::class, 'sitemap'])->name('public.sitemap');
 Route::get('/robots.txt', [\App\Http\Controllers\PublicSiteController::class, 'robots'])->name('public.robots');
 Route::get('/r/{payment}', [FeeController::class, 'receipt'])->whereNumber('payment')->name('receipt')->middleware('signed');
+Route::get('/r/{payment}/download', [FeeController::class, 'downloadReceipt'])->whereNumber('payment')->name('receipt.download')->middleware('signed');
 Route::get('/pay/{fee}', [FeeController::class, 'payPage'])->whereNumber('fee')->name('pay')->middleware('signed');
 Route::get('/p/{student}', [PortalController::class, 'show'])->whereNumber('student')->name('portal')->middleware('signed');
 Route::middleware('guest')->group(function () {
@@ -48,6 +49,8 @@ Route::middleware(['auth', 'company.access'])->prefix('company')->group(function
   Route::post('/payments', [CompanyController::class, 'recordPayment'])->middleware('company.access:payments.record');
   Route::post('/payments/{payment}/void', [CompanyController::class, 'voidPayment'])->middleware('company.access:payments.record');
   Route::get('/invoices', [PlatformInvoiceController::class, 'index'])->middleware('company.access:payments.view');
+  Route::get('/invoices/calendar', [CalendarController::class, 'platform'])->middleware(['company.access:payments.view', 'role:superadmin']);
+  Route::get('/invoices/calendar/events', [CalendarController::class, 'platformEvents'])->middleware(['company.access:payments.view', 'role:superadmin']);
   Route::get('/invoices/{invoice}', [PlatformInvoiceController::class, 'show'])->whereNumber('invoice')->middleware('company.access:payments.view');
   Route::post('/invoices/generate', [PlatformInvoiceController::class, 'generate'])->middleware('company.access:payments.record');
   Route::post('/invoices/{invoice}/allocate', [PlatformInvoiceController::class, 'allocate'])->whereNumber('invoice')->middleware('company.access:payments.record');
@@ -73,6 +76,8 @@ Route::middleware(['auth', 'school.active', 'school.workspace'])->group(function
   Route::post('/feedback', [FeedbackController::class, 'store']);
   Route::get('/classes', [ClassroomController::class, 'index']);
   Route::get('/classes/{classroom}', [ClassroomController::class, 'show']);
+  Route::get('/classes/{classroom}/calendar/events', [CalendarController::class, 'classEvents']);
+  Route::post('/classes/{classroom}/capacity', [ClassroomController::class, 'updateCapacity'])->middleware('role:admin');
 
   Route::post('/classes/{classroom}/students', [StudentController::class, 'store']);
   Route::post('/classes/{classroom}/students/remove', [StudentController::class, 'remove']);
@@ -122,6 +127,8 @@ Route::middleware(['auth', 'school.active', 'school.workspace'])->group(function
 
   Route::middleware('role:admin,accountant')->group(function () {
     Route::get('/fees', [FeeController::class, 'index']);
+    Route::get('/fees/calendar', [CalendarController::class, 'fees'])->middleware('role:admin');
+    Route::get('/fees/calendar/events', [CalendarController::class, 'feeEvents'])->middleware('role:admin');
     Route::get('/fees/students', [FeeController::class, 'students']);
     Route::post('/fees', [FeeController::class, 'store']);
     Route::post('/fees/bill-students', [FeeController::class, 'billStudents']);
@@ -133,6 +140,7 @@ Route::middleware(['auth', 'school.active', 'school.workspace'])->group(function
   });
 
   Route::middleware('role:admin')->group(function () {
+    Route::post('/school-calendar/closures', [CalendarController::class, 'storeClosure']);
     Route::get('/assistant', [WorkspaceAssistantController::class, 'show']);
     Route::post('/assistant/draft', [WorkspaceAssistantController::class, 'draft'])->middleware('throttle:10,1');
     Route::get('/courses', [AcademicController::class, 'courses']);

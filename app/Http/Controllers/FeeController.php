@@ -3,6 +3,7 @@ namespace App\Http\Controllers;
 
 use App\Models\{Classroom, Fee, Payment, School, Student};
 use App\Services\{Billing, Notifier};
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\DB;
@@ -142,14 +143,28 @@ class FeeController extends Controller {
 
   /** Public, signed link so parents can open the receipt without logging in. */
   public function receipt(string $payment) {
+    return view('fees.receipt', $this->receiptData($payment));
+  }
+
+  /** Download a PDF from the same signed, public receipt link. */
+  public function downloadReceipt(string $payment) {
+    $data = $this->receiptData($payment);
+    $receiptNo = $data['p']->receipt_no ?: 'receipt-'.$data['p']->id;
+    return Pdf::loadView('fees.receipt-pdf', $data)->setPaper('a4')->download($receiptNo.'.pdf');
+  }
+
+  private function receiptData(string $payment): array {
     $payment = Payment::withoutGlobalScope('school')->findOrFail($payment);
     request()->attributes->set('public_school_id', $payment->school_id);
     $payment->load('fee', 'student');
-    $s = $payment->student;
-    return view('fees.receipt', ['p' => $payment, 'fee' => $payment->fee, 'student' => $s,
-      'class' => Classroom::withoutGlobalScopes()->find($s->classroom_id),
-      'school' => \App\Models\School::find($payment->school_id),
-      'after' => $payment->fee->amount - Payment::where('fee_id', $payment->fee_id)->where('id', '<=', $payment->id)->sum('amount')]);
+    $student = $payment->student;
+    $fee = $payment->fee;
+    return [
+      'p' => $payment, 'fee' => $fee, 'student' => $student,
+      'class' => Classroom::withoutGlobalScopes()->find($student->classroom_id),
+      'school' => School::find($payment->school_id),
+      'after' => $fee->amount - Payment::where('fee_id', $fee->id)->where('id', '<=', $payment->id)->sum('amount'),
+    ];
   }
 
   private function remindOne(Fee $f, $ch): int {

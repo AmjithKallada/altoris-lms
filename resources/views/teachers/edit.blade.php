@@ -9,7 +9,7 @@
 @if($employee->id !== auth()->id())
 <section class="card staff-remove"><h3>Remove account</h3>
   <p class="mut">Reassign any classes first. Accounts with subject assignment history must be retained.</p>
-  <form method="post" action="/teachers/{{ $employee->id }}" onsubmit="return confirm('Remove this staff account?')">@csrf @method('DELETE')
+  <form method="post" action="/teachers/{{ $employee->id }}" onsubmit="return confirmForm(event, 'Remove this staff account?')">@csrf @method('DELETE')
     <button class="danger" type="submit">Remove account</button>
   </form>
 </section>

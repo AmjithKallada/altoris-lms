@@ -4,8 +4,13 @@ const fs=require('fs'), vm=require('vm'), path=require('path'), assert=require('
 const read=name=>JSON.parse(fs.readFileSync(path.join(__dirname,'../storage/app',name),'utf8'));
 const elements=read('smoke-class-ui.json').map(e=>({
   ...e, attrs:{...e.attrs}, value:e.attrs.value, events:{}, checked:Object.hasOwn(e.attrs,'checked'), text:'', style:{},
+  hidden:Object.hasOwn(e.attrs,'hidden'), textContent:'',
+  setAttribute(name,value){this.attrs[name]=String(value)},
+  removeAttribute(name){delete this.attrs[name]},
+  addEventListener(event,fn){(this.events[event]??=[]).push(fn)},
   showModal(){this.open=true}
 }));
+const document={getElementById:id=>elements.find(e=>e.attrs.id===id)||null};
 const scripts=read('smoke-scripts.json');
 const source=Object.values(scripts).find(s=>s.includes('// attendance') && s.includes('attendanceDirty'));
 assert(source,'Attendance script missing');
@@ -55,7 +60,7 @@ class Q {
 }
 function $(x){return new Q(typeof x==='string'?select(x):[x])}
 const calls=[], warnings=[];
-const context={$, post:(...args)=>calls.push(args),toast:m=>warnings.push(m),
+const context={$,document,post:(...args)=>calls.push(args),toast:m=>warnings.push(m),
   location:{hash:'#attendance',search:''},history:{replaceState(){}},URLSearchParams,
   confirm:()=>true,confetti(){},setTimeout(){},console};
 vm.createContext(context);
@@ -81,6 +86,22 @@ $('#sendA').click();
 assert.equal(calls[1][0],'/classes/1/attendance/send');
 $('#allA').prop('checked',true).trigger('change');
 assert.equal(select('.pick:checked').length,students.length);
+$('#allA').prop('checked',false).trigger('change');
+const selectedForBulk=select('.pick')[0];
+$(selectedForBulk).prop('checked',true).trigger('change');
+$('#bulkAttendanceStatus').val('absent');
+$('#applyAttendanceBulk').click();
+const bulkAbsent=elements.find(e=>e.attrs.class==='att'&&e.attrs['data-id']===selectedForBulk.attrs.value&&e.attrs.value==='absent');
+assert.equal(bulkAbsent.checked,true);
+assert.equal($('#attendanceSelectionCount').text(),'1 selected');
+assert($('#attendanceStatus').text().includes('Unsaved changes'));
+const selectedStudentId=selectedForBulk.attrs.value;
+const studentCell=elements.find(e=>e.attrs.class==='attendance-select-cell'&&e.attrs['data-student-id']===selectedStudentId);
+$(studentCell).trigger('click');
+assert.equal(selectedForBulk.checked,false,'Clicking a non-status cell should clear the student selection');
+const statusCell=elements.find(e=>e.attrs.class==='attendance-status'&&e.attrs['data-student-id']===selectedStudentId);
+$(statusCell).trigger('click');
+assert.equal(selectedForBulk.checked,false,'Clicking status controls should not change student selection');
 $('#allP').prop('checked',true).trigger('change');
 assert.equal(select('.pc.sel').length,students.length);
 $('#kBtn').click();
@@ -94,6 +115,15 @@ assert($('#sDlg')[0].open,'Student dialog did not open');
 $('#s_name').val('New learner');
 $('#addS').click();
 assert.equal(calls[3][1].name,'New learner');
+calls[3][3]({name:['The name field is required.']});
+const studentName=elements.find(e=>e.attrs.id==='s_name');
+const studentNameError=elements.find(e=>e.attrs.id==='s_name_error');
+assert.equal(studentName.attrs['aria-invalid'],'true');
+assert.equal(studentNameError.textContent,'The name field is required.');
+assert.equal(studentNameError.hidden,false);
+$(studentName).trigger('input');
+assert.equal(studentName.attrs['aria-invalid'],undefined);
+assert.equal(studentNameError.hidden,true);
 $('#aBtn').click();
 assert($('#aDlg')[0].open,'Assessment dialog did not open');
 $('.mk').val('9').trigger('input');

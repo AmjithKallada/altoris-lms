@@ -2,7 +2,6 @@
 @section('content')
 <h2>Settings</h2><p class="sub">Applies to your school only.</p>
 @if(session('ok'))<div class="card" style="border-color:var(--ok);color:var(--ok)">{{ session('ok') }}</div>@endif
-@foreach($errors->all() as $e)<div class="err">{{ $e }}</div>@endforeach
 @php($pk = $s->package)@php($used = \App\Models\Student::count())
 <div class="card">
   <h3>Licence and package</h3>
@@ -24,7 +23,7 @@
     @if($upgrade->upgrade_effective_on)<p class="mut">Upgrade effective · {{ $upgrade->upgrade_effective_on->format('d M Y') }}</p>@endif
   @endif
   @if($packages->isNotEmpty())
-    <form method="post" action="/settings/package-request" class="row">@csrf
+    <form method="post" action="/settings/package-request" class="row package-request">@csrf
       <label class="f">Request a different package
         <select name="package_id" required>
           <option value="">Select package</option>
@@ -96,7 +95,7 @@
 <button>Save settings</button></form>
 <div class="card settings-reset"><h3>Restore defaults</h3>
   <p class="mut">Reset appearance, notification, grading, attendance and default billing preferences. Institution identity, package, UPI details and uploaded images are kept. Existing records are unchanged.</p>
-  <form method="post" action="/settings/reset" onsubmit="return confirm('Restore settings to their defaults? This changes future billing and notification preferences.')">@csrf
+  <form method="post" action="/settings/reset" onsubmit="return confirmForm(event, 'Restore settings to their defaults? This changes future billing and notification preferences.')">@csrf
     <button type="submit" class="danger">Reset settings</button>
   </form>
 </div>

@@ -23,6 +23,9 @@ foreach (['product-preview', 'tab-overview', 'tab-attendance', 'tab-fees', 'tab-
 }
 $register = sitePage($http, '/register?type=college');
 if (!preg_match('/<option value="college"\s+selected/', $register)) throw new RuntimeException('Institution selection was not preserved');
+foreach (['/js/form-validation.js?v=1', 'data-validation-summary', 'name="email"'] as $needle) {
+  if (!str_contains($register, $needle)) throw new RuntimeException("Missing shared form validation: $needle");
+}
 $faq = sitePage($http, '/faq');
 if (substr_count($faq, 'class="help-item"') !== count(config('marketing.faqs'))) throw new RuntimeException('FAQ content missing');
 foreach (['help-centre.svg', 'faq.css', 'faq.js', 'data-faq-search', 'data-faq-topic="billing"'] as $needle) {

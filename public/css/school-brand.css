@@ -1,4 +1,4 @@
-.workspace :is(button:not(.alt):not(.danger):not(.red):not(.gold):not(.theme-toggle):not(.ib):not(.pf):not(.srch):not(.sb-min):not(.menu button),.btn:not(.alt):not(.danger):not(.glass)),
+.workspace :is(button:not(.alt):not(.danger):not(.red):not(.gold):not(.theme-toggle):not(.ib):not(.pf):not(.srch):not(.sb-min):not(.calendar-day):not(.menu button),.btn:not(.alt):not(.danger):not(.glass)),
 .workspace .sb .logo,.public-cosmos .btn,.public-cosmos button:not(.theme-toggle) {
   background:var(--grad); color:var(--school-on-color);
 }

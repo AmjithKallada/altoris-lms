@@ -16,7 +16,7 @@
     </div>
   @endif
   @if(session('ok'))<p class="contact-success" role="status">{{ session('ok') }}</p>@endif
-  @if($errors->any())<ul role="alert">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>@endif
+  <div class="validation-summary" data-validation-summary role="alert" hidden><strong>Please fix the following errors</strong><ul></ul></div>
   <form class="contact-form" method="post" action="/contact">
     @csrf
     <label>Your name<input name="name" value="{{ old('name') }}" maxlength="120" required autocomplete="name"></label>

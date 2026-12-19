@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ALTIORA · Create your institute</title>@include('partials.favicon')@include('auth._css')<link rel="stylesheet" href="/css/studio-site.css?v=1">@include('partials.theme-head')</head>
 <body class="auth-cosmos"><div class="theme-auth-control">@include('partials.theme-toggle')</div>@include('auth._hero')
 <div class="box"><form method="post" action="/register">@csrf<div class="mb">@include('partials.brand')</div><h2>Create your institute</h2><p class="sub">Start your free 14-day trial</p>
-@foreach($errors->all() as $e)<div class="err">{{ $e }}</div>@endforeach
+<div class="validation-summary" data-validation-summary role="alert" hidden><strong>Please fix the following errors</strong><ul></ul></div>
 @php($type = old('type', request()->query('type', 'school')))
 <label class="auth-field">Institution type<select name="type" required><option value="school" @selected($type === 'school' || !in_array($type, ['school','college','tuition'], true))>School</option><option value="college" @selected($type === 'college')>College / University</option><option value="tuition" @selected($type === 'tuition')>Tuition / Coaching centre</option></select></label>
 <label class="auth-field">Institute name<input name="school" placeholder="Institute name" autocomplete="organization" value="{{ old('school') }}" required autofocus></label><label class="auth-field">Your name<input name="name" placeholder="Your name" autocomplete="name" value="{{ old('name') }}" required></label>

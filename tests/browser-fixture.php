@@ -24,4 +24,5 @@ $class = Classroom::create(['name' => 'Class A', 'teacher_id' => $users['teacher
 $course = Course::create(['name' => 'Math', 'active' => true]);
 ClassCourseAssignment::create(['classroom_id' => $class->id, 'course_id' => $course->id, 'teacher_id' => $users['teacher']->id, 'active' => true]);
 Student::create(['classroom_id' => $class->id, 'name' => 'Test Student', 'parent_email' => 'parent@example.test']);
+Student::create(['classroom_id' => $class->id, 'name' => 'Second Student', 'parent_email' => 'parent2@example.test']);
 echo "Browser fixture ready.\n";

@@ -3,6 +3,8 @@ namespace App\Http\Controllers;
 
 use App\Models\{CompanyActivity, WebsiteContent};
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class WebsiteContentController extends Controller {
     public function about() {
@@ -24,10 +26,47 @@ class WebsiteContentController extends Controller {
             'contact_hours' => 'nullable|string|max:200', 'team' => 'nullable|array|max:50',
             'team.*.name' => 'required|string|max:120', 'team.*.role' => 'required|string|max:120',
             'team.*.bio' => 'nullable|string|max:1000',
+            'team.*.image' => 'nullable|image|mimes:jpeg,png,webp|max:5120|dimensions:max_width=3000,max_height=3000',
         ]);
-        $data['team'] = array_values($data['team'] ?? []);
-        WebsiteContent::updateOrCreate(['id' => 1], ['content' => $data]);
-        CompanyActivity::log('website.updated', 'Updated About and Contact website content');
+        $previousTeam = WebsiteContent::current()['team'] ?? [];
+        $storedImages = [];
+        $team = [];
+
+        foreach ($data['team'] ?? [] as $index => $member) {
+            $image = $request->file("team.$index.image");
+            unset($member['image']);
+            if ($image) {
+                $path = $image->storePublicly('team-members', 'public');
+                if (!$path) {
+                    Storage::disk('public')->delete($storedImages);
+                    throw new \RuntimeException('Unable to store the team member photo.');
+                }
+                $storedImages[] = $path;
+                $member['image'] = $path;
+            } elseif (!empty($previousTeam[$index]['image'])) {
+                $member['image'] = $previousTeam[$index]['image'];
+            }
+            $team[] = $member;
+        }
+
+        $data['team'] = $team;
+        try {
+            DB::transaction(function () use ($data) {
+                WebsiteContent::updateOrCreate(['id' => 1], ['content' => $data]);
+                CompanyActivity::log('website.updated', 'Updated About and Contact website content');
+            });
+        } catch (\Throwable $error) {
+            Storage::disk('public')->delete($storedImages);
+            throw $error;
+        }
+
+        $retainedImages = array_column($team, 'image');
+        foreach ($previousTeam as $member) {
+            $path = $member['image'] ?? null;
+            if ($path && str_starts_with($path, 'team-members/') && !in_array($path, $retainedImages, true)) {
+                Storage::disk('public')->delete($path);
+            }
+        }
         return redirect('/super/website')->with('ok', 'Website content saved.');
     }
 }

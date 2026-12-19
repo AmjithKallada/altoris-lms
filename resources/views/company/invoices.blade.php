@@ -3,7 +3,7 @@
 @section('content')
 <div class="co-heading"><div><div class="kicker">FINANCE</div><h1>Subscription invoices</h1><p>Calendar billing periods and allocated receipts.</p></div>
   @if(\App\Support\CompanyPermissions::allows(auth()->user(), 'payments.record'))
-  <form method="post" action="/company/invoices/generate" onsubmit="return confirm('Generate current-period invoices for eligible institutions? Existing invoices will be kept.')">@csrf<button class="primary">Generate current invoices</button></form>
+  <form method="post" action="/company/invoices/generate" onsubmit="return confirmForm(event, 'Generate current-period invoices for eligible institutions? Existing invoices will be kept.')">@csrf<button class="primary">Generate current invoices</button></form>
   @endif
 </div>
 <div class="metric-grid">

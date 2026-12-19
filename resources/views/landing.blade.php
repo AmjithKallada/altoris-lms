@@ -9,7 +9,7 @@
     'seoPath' => '/', 'schema' => [\App\Support\PublicSeo::website(), \App\Support\PublicSeo::software()]
   ])
   @include('partials.favicon')
-  <link rel="stylesheet" href="/css/product-site.css?v=3">
+  <link rel="stylesheet" href="/css/product-site.css?v=4">
   @include('partials.theme-head')
   <script src="/js/product-site.js?v=2" defer></script>
 </head>

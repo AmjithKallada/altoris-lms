@@ -2,7 +2,6 @@
 @section('content')
 <h2>Licence and package</h2>
 @if(session('ok'))<div class="card">{{ session('ok') }}</div>@endif
-@foreach($errors->all() as $error)<div class="err">{{ $error }}</div>@endforeach
 <div class="card">
   <h3>Current package</h3>
   <p>{{ $s->package?->name ?? 'Unassigned' }}</p>
@@ -18,7 +17,7 @@
     <p>{{ $upgrade->upgrade_applied_at ? 'Upgrade effective' : 'Upgrade scheduled for' }} · {{ $upgrade->upgrade_effective_on->format('d M Y') }}</p>
   @endif
   @if($packages->isNotEmpty())
-    <form method="post" action="/settings/package-request" class="row">@csrf
+    <form method="post" action="/settings/package-request" class="row package-request">@csrf
       <input type="hidden" name="return_to" value="licence">
       <label class="f">Request a package
         <select name="package_id" required>

@@ -61,6 +61,6 @@ function openP(p){p=p||{};$('#pT').text(p.id?'Edit package':'New package');$('#p
  $('#p_pricing').val(p.pricing||'flat');$('#p_period').val(p.period||'monthly');$('#p_price').val(p.price||'');$('#p_min').val(p.min_price||'');$('#p_cap').val(p.student_limit||'');$('#p_active').prop('checked',p.id?!!p.active:true);pv();$('#pDlg')[0].showModal()}
 $('#pNew').click(()=>openP());$('.pEdit').click(function(){openP($(this).data('p'))});
 $('#pSave').click(()=>{const id=$('#p_id').val();post('/super/packages'+(id?'/'+id:''),{name:$('#p_name').val(),description:$('#p_desc').val(),pricing:$('#p_pricing').val(),period:$('#p_period').val(),price:$('#p_price').val(),min_price:$('#p_min').val(),student_limit:$('#p_cap').val(),active:$('#p_active').is(':checked')?1:0},rl)});
-$('.pDel').click(function(){if(confirm('Delete this package?'))post('/super/packages/'+$(this).data('id')+'/delete',{},rl)});
+$('.pDel').click(async function(){if(await confirmAction('Delete this package?'))post('/super/packages/'+$(this).data('id')+'/delete',{},rl)});
 </script>@endpush
 @endsection

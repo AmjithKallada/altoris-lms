@@ -2,6 +2,7 @@
 namespace App\Support;
 
 use App\Models\{Classroom, WeeklyTimetable};
+use Carbon\Carbon;
 
 class TimetableMessage {
   public static function text(Classroom $classroom, WeeklyTimetable $schedule): string {
@@ -15,7 +16,9 @@ class TimetableMessage {
       foreach ($periods as $slot) {
         $course = $slot->assignment?->course?->name ?? 'Subject';
         $teacher = $slot->assignment?->teacher?->name;
-        $lines[] = substr($slot->starts_at, 0, 5).'–'.substr($slot->ends_at, 0, 5).' · '.$course.($teacher ? ' · '.$teacher : '');
+        $start = Carbon::createFromFormat('H:i', substr($slot->starts_at, 0, 5))->format('g:i A');
+        $end = Carbon::createFromFormat('H:i', substr($slot->ends_at, 0, 5))->format('g:i A');
+        $lines[] = $start.'–'.$end.' · '.$course.($teacher ? ' · '.$teacher : '');
       }
     }
     return implode("\n", $lines);

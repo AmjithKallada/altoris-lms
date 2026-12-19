@@ -12,10 +12,11 @@
 <title>{{ $u->role === 'superadmin' ? 'ALTIORA Platform' : $sc->name.' · ALTIORA' }}</title>
 @include('partials.favicon')
 
-<link rel="stylesheet" href="/css/app.css?v=7">
+<link rel="stylesheet" href="/css/app.css?v=11">
 <link rel="stylesheet" href="/css/studio-cms.css?v=1">
-<link rel="stylesheet" href="/css/responsive-cms.css?v=2">
-<link rel="stylesheet" href="/css/platform.css?v=3">
+<link rel="stylesheet" href="/css/responsive-cms.css?v=6">
+<link rel="stylesheet" href="/css/platform.css?v=6">
+<link rel="stylesheet" href="/css/calendar.css?v=1">
 <script>try{if(localStorage.getItem('sb')==='min')document.documentElement.dataset.sb='min'}catch(e){}</script>
 @include('partials.theme-head')
 @if($schoolBrand)
@@ -107,14 +108,17 @@ $left = $sc->expires_on ? (int) today()->diffInDays($sc->expires_on, false) : nu
 @if(session('impersonator'))<div style="background:#f59e0b;color:#422006;padding:9px clamp(16px,3vw,40px);font-weight:800;display:flex;gap:12px;align-items:center;flex-wrap:wrap">Viewing {{ $sc->name }} as {{ $u->name }}
 <form method="post" action="/super/stop" style="margin:0">@csrf<button class="sm" style="background:#422006">Return to super admin</button></form></div>@endif
 <main>
-@if($errors->any())
-<div class="form-alert" role="alert"><strong>Please check the following</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
-@endif
+<div class="validation-summary" data-validation-summary role="alert" hidden><strong>Please fix the following errors</strong><ul></ul></div>
 @if(session('ok'))<div class="form-success" role="status">{{ session('ok') }}</div>@endif
 @yield('content')<footer class="pwr">Powered by <b>{{ \App\Support\Brand::NAME }}</b> · {{ \App\Support\Brand::MODERN }}</footer></main></div>
 <dialog id="cmd"><div class="cm-in"><svg class="i"><use href="#i-search"/></svg><input id="cmQ" placeholder="Search students, {{ mb_strtolower($L('classes')) }} or jump to a page…" autocomplete="off"><kbd class="chip">Esc</kbd></div>
 <div id="cmRes"></div><div class="cm-ft"><span>↑↓ navigate</span><span>↵ open</span><span>Esc close</span></div></dialog>
 <div id="toasts" popover="manual"></div>
+<dialog id="confirmDialog" class="confirm-dialog" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+<h3 id="confirmTitle">Confirm action</h3>
+<p id="confirmMessage"></p>
+<div class="row"><button type="button" class="alt" id="confirmCancel">Cancel</button><button type="button" id="confirmAccept">Confirm</button></div>
+</dialog>
 <script src="/jquery.min.js"></script>
 <script>
 // Toasts live in the browser's top layer, so they stay readable above open dialogs.
@@ -122,8 +126,31 @@ function toast(m,e,ms){const box=document.getElementById('toasts');
  try{if(box.showPopover){if(box.matches(':popover-open'))box.hidePopover();box.showPopover()}}catch(x){}
  const t=$('<div class="toast'+(e?' er':'')+'">').text(m).appendTo(box);
  setTimeout(()=>t.fadeOut(300,()=>{t.remove();if(!box.children.length){try{box.hidePopover()}catch(x){}}}),ms||3800)}
+const confirmDialog=document.getElementById('confirmDialog');
+let confirmResult=null;
+function confirmAction(message){
+ return new Promise(resolve=>{
+  if(confirmResult)finishConfirmation(false);
+  document.getElementById('confirmMessage').textContent=message;
+  confirmResult=resolve;confirmDialog.showModal();
+ });
+}
+function finishConfirmation(accepted){
+ if(!confirmResult)return;
+ const resolve=confirmResult;confirmResult=null;confirmDialog.close();resolve(accepted);
+}
+function confirmForm(event,message){
+ event.preventDefault();
+ const form=event.currentTarget;
+ confirmAction(message).then(accepted=>{if(accepted)form.submit()});
+ return false;
+}
+document.getElementById('confirmAccept').addEventListener('click',()=>finishConfirmation(true));
+document.getElementById('confirmCancel').addEventListener('click',()=>finishConfirmation(false));
+confirmDialog.addEventListener('cancel',event=>{event.preventDefault();finishConfirmation(false)});
+confirmDialog.addEventListener('click',event=>{if(event.target===confirmDialog)finishConfirmation(false)});
 const pendingPosts=new Set();
-function post(u,d,cb){
+function post(u,d,cb,onValidationErrors){
  if(pendingPosts.has(u))return;
  pendingPosts.add(u);
  return $.ajax({url:u,method:'POST',data:d,dataType:'json',headers:{'X-CSRF-TOKEN':$('meta[name=csrf]').attr('content'),'Accept':'application/json'}})
@@ -132,6 +159,8 @@ function post(u,d,cb){
   try{sessionStorage.setItem('flash',JSON.stringify({m:m,w:r.warn||'',t:Date.now()}))}catch(e){}
   cb&&cb(r)})
  .fail(x=>{const er=x.responseJSON?.errors;
+  if(er&&onValidationErrors){onValidationErrors(er);return}
+  if(er&&window.displayValidationErrors&&window.displayValidationErrors(er))return;
   const fallback=x.status===419?'Your session expired. Refresh the page and sign in again.':x.status===401?'Please sign in again.':x.status===0?'Connection failed. Check your connection and try again.':('Request failed ('+x.status+').');
   toast(er?Object.values(er).flat()[0]:(x.responseJSON?.message||fallback),true,6000)})
  .always(()=>pendingPosts.delete(u));}
@@ -204,5 +233,6 @@ document.querySelectorAll('label.f').forEach(label=>{
   label.classList.add('field-aligned');
 });
 </script>
+<script src="/js/calendar-view.js?v=2" defer></script>
 @stack('js')
 </body></html>
