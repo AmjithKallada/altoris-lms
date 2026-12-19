@@ -1,6 +1,6 @@
 @php($palette = \App\Support\SchoolPalette::make($school->brand_color ?? null))
 <style>
-:is(.workspace,.public-cosmos) {
+:is(.school-branded,.public-cosmos) {
   --school-color:{{ $palette['color'] }};
   --school-on-color:{{ $palette['on'] }};
   --school-shade:{{ $palette['shade'] }};
@@ -12,6 +12,6 @@
   --grad:linear-gradient(115deg,var(--school-color),var(--school-shade));
   --blue:var(--pri);
 }
-html[data-theme=dark] :is(.workspace,.public-cosmos) { --pri:var(--school-ink-dark); }
+html[data-theme=dark] :is(.school-branded,.public-cosmos) { --pri:var(--school-ink-dark); }
 </style>
 <link rel="stylesheet" href="/css/school-brand.css?v=1">

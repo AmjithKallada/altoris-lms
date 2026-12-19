@@ -2,7 +2,7 @@
 set -e
 
 if [ "${RUN_MIGRATIONS:-false}" = "true" ]; then
-    php artisan migrate --force
+    su -s /bin/sh www-data -c 'php artisan migrate --force'
 fi
 
 exec docker-php-entrypoint "$@"

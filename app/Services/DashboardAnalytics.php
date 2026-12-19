@@ -3,6 +3,7 @@ namespace App\Services;
 
 use App\Models\{Assessment, Attendance, Fee, Note, Payment, Score, Student, WeeklyTimetable};
 use Carbon\Carbon;
+use App\Support\SqlDatePrefix;
 
 class DashboardAnalytics {
   private function feeQuery() {
@@ -27,15 +28,17 @@ class DashboardAnalytics {
     $start = now()->startOfMonth()->subMonthsNoOverflow($months - 1);
     $end = now()->endOfMonth();
     $monthly = function ($query, string $date, string $value) use ($start, $end) {
+      $period = SqlDatePrefix::of($date, 7);
       return $query->whereBetween($date, [$start->toDateString(), $end->copy()->endOfDay()->toDateTimeString()])
-        ->selectRaw("substr($date, 1, 7) as period, $value as value")->groupByRaw("substr($date, 1, 7)")->pluck('value', 'period');
+        ->selectRaw("$period as period, $value as value")->groupByRaw($period)->pluck('value', 'period');
     };
     $billed = $monthly(Fee::whereHas('student', fn ($q) => $q->whereNull('deleted_at')), 'due_date', 'SUM(amount)');
     $received = $monthly(Payment::query(), 'paid_on', 'SUM(amount)');
     // created_at is a timestamp, so the upper bound includes the entire final day.
+    $createdPeriod = SqlDatePrefix::of('created_at', 7);
     $enrolled = Student::where('created_at', '>=', $start->copy()->startOfDay())
       ->where('created_at', '<=', $end->copy()->endOfDay())
-      ->selectRaw('substr(created_at, 1, 7) as period, COUNT(*) as value')->groupByRaw('substr(created_at, 1, 7)')->pluck('value', 'period');
+      ->selectRaw("$createdPeriod as period, COUNT(*) as value")->groupByRaw($createdPeriod)->pluck('value', 'period');
     $scores = Score::join('assessments as a', 'a.id', '=', 'scores.assessment_id')->whereNotNull('scores.marks')->where('a.max_marks', '>', 0);
     $averages = $monthly((clone $scores), 'a.date', 'AVG(scores.marks * 100.0 / a.max_marks)');
     $trend = collect(range(0, $months - 1))->map(function ($i) use ($start, $billed, $received, $enrolled, $averages) {
@@ -43,8 +46,9 @@ class DashboardAnalytics {
       return ['label' => $date->format('M y'), 'billed' => (float) ($billed[$key] ?? 0), 'received' => (float) ($received[$key] ?? 0),
         'enrolled' => (int) ($enrolled[$key] ?? 0), 'average' => isset($averages[$key]) ? round((float) $averages[$key], 1) : null];
     });
-    $daily = Attendance::whereBetween('date', [today()->subDays(13)->toDateString(), today()->endOfDay()->toDateTimeString()])
-      ->selectRaw('substr(date, 1, 10) as day, status, COUNT(*) as total')->groupByRaw('substr(date, 1, 10), status')->get()->groupBy('day');
+    $day = SqlDatePrefix::of('date', 10);
+    $daily = Attendance::whereBetween('date', [today()->subDays(13)->toDateString(), today()->toDateString()])
+      ->selectRaw("$day as day, status, COUNT(*) as total")->groupByRaw("$day, status")->get()->groupBy('day');
     $attendance = collect(range(13, 0))->map(function ($i) use ($daily) {
       $date = today()->subDays($i); $counts = ($daily[$date->toDateString()] ?? collect())->pluck('total', 'status');
       return ['label' => $date->format('d M'), 'counts' => $counts, 'total' => $counts->sum()];

@@ -6,9 +6,11 @@ use Illuminate\Support\Facades\DB;
 class PlatformInsights {
   public function overview(): array {
     $driver = DB::connection()->getDriverName();
-    $seconds = $driver === 'sqlite'
-      ? '(julianday(first_response_at) - julianday(created_at)) * 86400'
-      : 'TIMESTAMPDIFF(SECOND, created_at, first_response_at)';
+    $seconds = match ($driver) {
+      'sqlite' => '(julianday(first_response_at) - julianday(created_at)) * 86400',
+      'pgsql' => 'EXTRACT(EPOCH FROM (first_response_at - created_at))',
+      default => 'TIMESTAMPDIFF(SECOND, created_at, first_response_at)',
+    };
     $support = CompanyTicket::where('type', 'complaint')->whereIn('status', ['open', 'in_progress'])->count();
     $unanswered = CompanyTicket::where('type', 'complaint')->whereIn('status', ['open', 'in_progress'])->whereNull('first_response_at')->count();
     $response = CompanyTicket::where('created_at', '>=', now()->subDays(30))->whereNotNull('first_response_at')

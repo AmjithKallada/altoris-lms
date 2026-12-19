@@ -5,7 +5,9 @@
 @php
   $u = auth()->user();
   $__un = \App\Support\Ann::unreadCount($u);
-  $sc = \App\Models\School::find($u->school_id) ?? new \App\Models\School(['name' => 'ALTIORA Platform', 'brand_color' => '#4f46e5']);
+  $schoolBrand = !in_array($u->role, ['superadmin', 'company_staff'], true) && $u->school_id
+      ? \App\Models\School::find($u->school_id) : null;
+  $sc = $schoolBrand ?? new \App\Models\School(['name' => 'ALTIORA Platform']);
 @endphp
 <title>{{ $u->role === 'superadmin' ? 'ALTIORA Platform' : $sc->name.' · ALTIORA' }}</title>
 @include('partials.favicon')
@@ -15,7 +17,11 @@
 <link rel="stylesheet" href="/css/responsive-cms.css?v=2">
 <link rel="stylesheet" href="/css/platform.css?v=3">
 <script>try{if(localStorage.getItem('sb')==='min')document.documentElement.dataset.sb='min'}catch(e){}</script>
-@include('partials.theme-head')@include('partials.school-brand', ['school' => $sc])@stack('styles')</head><body class="workspace">
+@include('partials.theme-head')
+@if($schoolBrand)
+  @include('partials.school-brand', ['school' => $schoolBrand])
+@endif
+@stack('styles')</head><body class="workspace {{ $schoolBrand ? 'school-branded' : '' }}">
 <svg style="display:none">
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
 <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
