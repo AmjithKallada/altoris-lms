@@ -3,6 +3,7 @@
 @section('content')
 <div class="co-heading"><div><div class="kicker">COMPANY OVERVIEW</div><h1>Workspace dashboard</h1><p>Your institution, finance and support activity in one place.</p></div></div>
 <div class="metric-grid">
+  @if(isset($newLeads))<a class="metric" href="/company/leads"><small>New sales leads</small><strong>{{ number_format($newLeads) }}</strong></a>@endif
   @if(isset($institutions))
     <a class="metric" href="/company/institutions"><small>Institutions</small><strong>{{ number_format($institutions) }}</strong></a>
     <a class="metric" href="/company/institutions"><small>Active institutions</small><strong>{{ number_format($active) }}</strong></a>

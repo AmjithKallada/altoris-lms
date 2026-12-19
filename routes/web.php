@@ -6,9 +6,14 @@ use App\Http\Controllers\{AcademicController, TimetableController};
 use App\Http\Controllers\PlatformInvoiceController;
 use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\WorkspaceAssistantController;
+use App\Http\Controllers\SalesLeadController;
+use App\Http\Controllers\WebsiteContentController;
 
 Route::get('/', fn() => auth()->check() ? redirect('/dashboard') : view('landing', ['packages' => \App\Models\Package::where('active', true)->orderBy('id')->get()]))->name('public.home');
 Route::get('/faq', [\App\Http\Controllers\PublicSiteController::class, 'faq'])->name('public.faq');
+Route::get('/about', [WebsiteContentController::class, 'about']);
+Route::get('/contact', [SalesLeadController::class, 'contact']);
+Route::post('/contact', [SalesLeadController::class, 'submit'])->middleware('throttle:6,1');
 Route::get('/features/{slug}', [\App\Http\Controllers\PublicSiteController::class, 'feature'])->where('slug', '[a-z0-9-]+')->name('public.feature');
 Route::get('/sitemap.xml', [\App\Http\Controllers\PublicSiteController::class, 'sitemap'])->name('public.sitemap');
 Route::get('/robots.txt', [\App\Http\Controllers\PublicSiteController::class, 'robots'])->name('public.robots');
@@ -23,8 +28,17 @@ Route::middleware('guest')->group(function () {
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth');
 
+Route::middleware(['auth', 'role:admin', 'school.workspace'])->group(function () {
+  Route::get('/licence', [SettingsController::class, 'licence']);
+  Route::post('/settings/package-request', [SettingsController::class, 'requestUpgrade'])->middleware('throttle:10,1');
+});
+
 Route::middleware(['auth', 'company.access'])->prefix('company')->group(function () {
   Route::get('/', [CompanyController::class, 'dashboard']);
+  Route::get('/leads', [SalesLeadController::class, 'index'])->middleware('company.access:leads.view');
+  Route::post('/leads/{lead}/contacted', [SalesLeadController::class, 'contacted'])->middleware('company.access:leads.manage');
+  Route::post('/leads/{lead}/convert', [SalesLeadController::class, 'convert'])
+    ->middleware(['company.access:leads.manage', 'company.access:institutions.create']);
   Route::get('/school-search', [CompanyController::class, 'schoolSearch']);
   Route::get('/class-search', [CompanyController::class, 'classSearch'])->middleware('company.access:support.manage');
   Route::get('/institutions', [CompanyController::class, 'institutions'])->middleware('company.access:institutions.view');
@@ -41,6 +55,7 @@ Route::middleware(['auth', 'company.access'])->prefix('company')->group(function
   Route::post('/support', [CompanyController::class, 'createTicket'])->middleware('company.access:support.manage');
   Route::post('/support/{ticket}', [CompanyController::class, 'updateTicket'])->middleware('company.access:support.manage');
   Route::post('/support/{ticket}/reply', [CompanyController::class, 'replyTicket'])->middleware('company.access:support.manage');
+  Route::post('/support/{ticket}/approve-upgrade', [CompanyController::class, 'approveUpgrade'])->middleware('role:superadmin');
   Route::middleware('role:superadmin')->group(function () {
     Route::get('/staff', [CompanyController::class, 'staff']);
     Route::get('/staff/{user}/edit', [CompanyController::class, 'editStaff']);
@@ -92,6 +107,9 @@ Route::middleware(['auth', 'school.active', 'school.workspace'])->group(function
   Route::post('/super/stop', [SuperController::class, 'stop']);
   Route::middleware('role:superadmin')->group(function () {
     Route::get('/super', [SuperController::class, 'index']);
+    Route::get('/super/upgrades', [SuperController::class, 'upgrades']);
+    Route::get('/super/website', [WebsiteContentController::class, 'edit']);
+    Route::post('/super/website', [WebsiteContentController::class, 'update']);
     Route::get('/super/schools', [SuperController::class, 'schools']);
     Route::post('/super/schools', [SuperController::class, 'store']);
     Route::post('/super/schools/{school}', [SuperController::class, 'update']);

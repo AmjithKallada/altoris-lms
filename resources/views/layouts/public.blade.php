@@ -2,7 +2,7 @@
 <html lang="en" data-default-theme="dark">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  @include('partials.public-seo')
+  @include('partials.public-seo', ['schema' => $schema ?? []])
   @include('partials.favicon')
   <link rel="stylesheet" href="/css/product-site.css?v=3">
   @include('partials.theme-head')

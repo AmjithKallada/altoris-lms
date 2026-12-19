@@ -14,4 +14,4 @@
 }
 html[data-theme=dark] :is(.school-branded,.public-cosmos) { --pri:var(--school-ink-dark); }
 </style>
-<link rel="stylesheet" href="/css/school-brand.css?v=1">
+<link rel="stylesheet" href="/css/school-brand.css?v=2">

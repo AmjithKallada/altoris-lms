@@ -1,7 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 
-use App\Models\{CompanyPayment, Package, School, Student, User};
+use App\Models\{CompanyPayment, CompanyTicket, Package, School, Student, User};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +21,23 @@ class SuperController extends Controller {
     $raw = request()->query('months', 6);
     $months = is_numeric($raw) && in_array((int) $raw, [3, 6, 12], true) ? (int) $raw : 6;
     $data = Cache::remember('platform.dashboard.v2.'.$months, 120, fn () => $this->dashboardData($months));
-    return view('super.index', $data);
+    $upgradeCount = $this->upgradeRequests()->whereIn('status', ['open', 'in_progress'])->count();
+    return view('super.index', $data + compact('upgradeCount'));
+  }
+
+  private function upgradeRequests() {
+    return CompanyTicket::where('type', 'service_enquiry')->where('subject', 'like', 'Package change request: %');
+  }
+
+  public function upgrades(Request $r) {
+    $r->validate(['status' => 'nullable|in:pending,all,resolved', 'page' => 'nullable|integer|min:1']);
+    $status = $r->query('status', 'pending');
+    $requests = $this->upgradeRequests()->with(['school', 'requestedPackage'])
+      ->when($status === 'pending', fn ($q) => $q->whereIn('status', ['open', 'in_progress']))
+      ->when($status === 'resolved', fn ($q) => $q->where('status', 'resolved'))
+      ->latest('id')->paginate(25)->withQueryString();
+    $packages = Package::where('active', true)->orderBy('name')->get();
+    return view('super.upgrades', compact('requests', 'packages', 'status'));
   }
   private function dashboardData(int $months): array {
     $counts = Student::withoutGlobalScope('school')->selectRaw('school_id, count(*) as total')->groupBy('school_id');

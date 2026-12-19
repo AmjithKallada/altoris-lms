@@ -27,6 +27,25 @@
   <p class="ticket-details">{{ $t->details }}</p></div>
   @foreach($t->replies as $reply)<div class="activity"><small>{{ $reply->author->name ?? 'Former employee' }} · {{ $reply->created_at->format('d M Y H:i') }}</small><p class="ticket-details">{{ $reply->body }}</p></div>@endforeach
   @if($t->first_response_at)<small>First response {{ $t->created_at->diffForHumans($t->first_response_at, true) }} after logging</small>@endif
+  @if($t->upgrade_approved_at)
+    <p>{{ $t->upgrade_applied_at ? 'Upgrade applied' : 'Upgrade scheduled' }} · {{ $t->upgrade_effective_on?->format('d M Y') }}</p>
+  @elseif($t->type === 'service_enquiry' && str_starts_with($t->subject, 'Package change request: ') && $t->status !== 'resolved' && $upgradePackages->isNotEmpty())
+    <form method="post" action="/company/support/{{ $t->id }}/approve-upgrade" class="edit-form">
+      @csrf
+      <label>Package to approve
+        <select name="package_id" required>
+          <option value="">Select package</option>
+          @foreach($upgradePackages as $package)
+            @if(!$t->requested_package_id || $t->requested_package_id == $package->id)
+              <option value="{{ $package->id }}" @selected($t->requested_package_id == $package->id)>{{ $package->name }}</option>
+            @endif
+          @endforeach
+        </select>
+      </label>
+      <small>Next payment date · {{ $t->school->expires_on && $t->school->expires_on->gt(today()) ? $t->school->expires_on->format('d M Y') : 'Today' }}. The new term starts on this date and uses the package price.</small>
+      <button class="primary">Approve for next payment date</button>
+    </form>
+  @endif
   @if($canManage)<details><summary>Log response</summary>
     <form method="post" action="/company/support/{{ $t->id }}/reply" class="edit-form">@csrf
       <label>Response template<select data-response-template><option value="">Write a response</option>
@@ -35,7 +54,7 @@
       <label>Response<textarea name="body" required maxlength="5000"></textarea></label><button class="secondary">Save response</button>
     </form>
   </details>@endif
-  @if($canManage)<form method="post" action="/company/support/{{ $t->id }}" class="ticket-status">@csrf
+  @if($canManage && !$t->upgrade_approved_at)<form method="post" action="/company/support/{{ $t->id }}" class="ticket-status">@csrf
     <label>Status<select name="status">@foreach(['open','in_progress','resolved'] as $v)<option value="{{ $v }}" @selected($t->status === $v)>{{ ucfirst(str_replace('_',' ',$v)) }}</option>@endforeach</select></label>
     <button class="secondary">Update</button>
   </form>@endif

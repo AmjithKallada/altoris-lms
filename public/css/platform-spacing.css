@@ -145,3 +145,6 @@
   .product-site .faq-item summary { padding:var(--space-4); }
   .product-site .faq-item p { padding:0 var(--space-4) var(--space-4); }
 }
+.workspace .sb-nav { min-height:0; }
+.workspace .school-plan-card { flex-shrink:0; margin-top:auto; }
+.workspace .school-plan-card .plan-expiry { margin-top:8px; font-weight:700; }

@@ -1,11 +1,51 @@
 <?php
 namespace App\Http\Controllers;
 
-use App\Models\School;
+use App\Models\{School, Package, CompanyTicket, CompanyActivity};
+use App\Services\PlatformCache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Http\Request;
 
 class SettingsController extends Controller {
-  public function edit() { return view('settings', ['s' => School::current()]); }
+  public function edit() {
+    $s = School::current();
+    $packages = Package::where('active', true)->when($s->package_id, fn ($q) => $q->where('id', '!=', $s->package_id))->orderBy('id')->get();
+    $upgrade = CompanyTicket::where('school_id', $s->id)->where('type', 'service_enquiry')
+      ->where('subject', 'like', 'Package change request: %')->latest('id')->first();
+    return view('settings', compact('s', 'packages', 'upgrade'));
+  }
+
+  public function licence() {
+    $s = School::current();
+    abort_unless($s, 403);
+    app(\App\Services\PackageUpgrade::class)->applyDue($s->id);
+    $s->refresh();
+    $packages = Package::where('active', true)->when($s->package_id, fn ($q) => $q->where('id', '!=', $s->package_id))->orderBy('id')->get();
+    $upgrade = CompanyTicket::where('school_id', $s->id)->where('type', 'service_enquiry')
+      ->where('subject', 'like', 'Package change request: %')->latest('id')->first();
+    return view('licence', compact('s', 'packages', 'upgrade'));
+  }
+
+  public function requestUpgrade(Request $r) {
+    $school = School::current();
+    $d = $r->validate(['package_id' => ['required', 'integer', Rule::exists('packages', 'id')->where('active', true), Rule::notIn([$school->package_id])]]);
+    $package = Package::findOrFail($d['package_id']);
+    $subject = 'Package change request: '.$package->name;
+    DB::transaction(function () use ($school, $package, $subject) {
+      School::whereKey($school->id)->lockForUpdate()->firstOrFail();
+      $pending = CompanyTicket::where('school_id', $school->id)->where('subject', $subject)
+        ->whereIn('status', ['open', 'in_progress'])->exists();
+      if ($pending) return;
+      $ticket = CompanyTicket::create(['school_id' => $school->id, 'created_by' => auth()->id(),
+        'requested_package_id' => $package->id,
+        'type' => 'service_enquiry', 'status' => 'open', 'subject' => $subject,
+        'details' => 'Requested package: '.$package->name.' (#'.$package->id.'). Current package: '.($school->package?->name ?? 'Unassigned').'.']);
+      CompanyActivity::log('ticket.created', $subject, 'ticket', $ticket->id);
+      PlatformCache::clear();
+    });
+    return redirect($r->input('return_to') === 'licence' ? '/licence' : '/settings')->with('ok', 'Package change request is with the platform team.');
+  }
 
   public function reset() {
     $school = School::current();

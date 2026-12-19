@@ -18,7 +18,7 @@
   border:1px solid var(--bd); border-radius:14px; background:var(--th);
 }
 .brand-preview-swatch { width:42px; height:42px; border-radius:12px; background:var(--preview-color); }
-.brand-preview-button { background:var(--preview-color); color:var(--preview-on); border-radius:10px; padding:9px 14px; font-weight:700; }
+.brand-preview output { margin-left:auto; font-family:monospace; font-weight:700; color:var(--ink); }
 .brand-presets { display:flex; gap:10px; flex-wrap:wrap; margin:12px 0 16px; }
 .workspace .brand-choice { background:var(--swatch)!important; width:32px; height:32px; padding:0; border:2px solid var(--card); border-radius:50%; box-shadow:0 0 0 1px var(--bd); }
 .workspace .brand-choice[aria-pressed=true] { box-shadow:0 0 0 2px var(--ink); }

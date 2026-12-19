@@ -12,6 +12,13 @@ Artisan::command('platform:bill', function (\App\Services\PlatformBilling $billi
     $this->info('Generated '.$billing->generate().' current-period invoices.');
 })->purpose('Generate current platform subscription invoices');
 
+Artisan::command('platform:apply-upgrades', function (\App\Services\PackageUpgrade $upgrades) {
+    $upgrades->applyDue();
+    $this->info('Due package upgrades processed.');
+})->purpose('Apply approved upgrades on their next payment date');
+
+Schedule::command('platform:apply-upgrades')->daily()->withoutOverlapping();
+
 if (config('platform.billing_automation')) {
     Schedule::command('platform:bill')->daily()->withoutOverlapping();
 }

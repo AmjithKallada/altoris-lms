@@ -6,7 +6,7 @@ class PublicSeo {
     return rtrim(config('app.url'), '/').'/'.ltrim($path, '/');
   }
   public static function paths(): array {
-    return array_merge(['/', '/faq'], array_map(fn ($slug) => '/features/'.$slug, array_keys(config('marketing.features'))));
+    return array_merge(['/', '/faq', '/about', '/contact'], array_map(fn ($slug) => '/features/'.$slug, array_keys(config('marketing.features'))));
   }
   public static function website(): array {
     return ['@type' => 'WebSite', '@id' => self::url('/#website'), 'url' => self::url(), 'name' => 'ALTIORA', 'inLanguage' => 'en'];

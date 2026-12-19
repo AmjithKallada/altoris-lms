@@ -3,11 +3,44 @@
 <h2>Settings</h2><p class="sub">Applies to your school only.</p>
 @if(session('ok'))<div class="card" style="border-color:var(--ok);color:var(--ok)">{{ session('ok') }}</div>@endif
 @foreach($errors->all() as $e)<div class="err">{{ $e }}</div>@endforeach
-<form method="post" action="/settings" enctype="multipart/form-data">@csrf
 @php($pk = $s->package)@php($used = \App\Models\Student::count())
-<div class="card"><h3>Your package</h3>@if($pk)<div class="row" style="margin-top:0"><b style="font-size:18px">{{ $pk->name }}</b><span class="chip">{{ $s->custom_price !== null ? '₹'.number_format($s->custom_price).' (custom) / '.($pk->period === 'yearly' ? 'year' : 'month') : $pk->summary() }}</span>@if($s->expires_on)<span class="chip warn">Renews / expires {{ $s->expires_on->format('d M Y') }}</span>@endif</div>
-<p class="mut" style="margin:6px 0">{{ $used }}{{ $pk->student_limit ? ' of '.$pk->student_limit : '' }} students used</p>@if($pk->student_limit)<div class="bar"><i style="width:{{ min(100, round($used * 100 / $pk->student_limit)) }}%"></i></div>@endif
-@else<span class="mut">No package assigned yet. Contact the platform admin.</span>@endif</div>
+<div class="card">
+  <h3>Licence and package</h3>
+  <p><b>Current package</b> · {{ $pk?->name ?? 'Unassigned' }}</p>
+  @if($pk)
+    <p class="mut">{{ $s->custom_price !== null ? '₹'.number_format($s->custom_price).' (custom) / '.($pk->period === 'yearly' ? 'year' : 'month') : $pk->summary() }}</p>
+    <p class="mut">{{ $used }}{{ $pk->student_limit ? ' of '.$pk->student_limit : '' }} students used</p>
+    @if($pk->student_limit)<div class="bar"><i style="width:{{ min(100, round($used * 100 / $pk->student_limit)) }}%"></i></div>@endif
+  @endif
+  @if($s->expires_on)
+    @php($daysLeft = (int) today()->diffInDays($s->expires_on, false))
+    <p><b>Expiry date</b> · {{ $s->expires_on->format('d M Y') }}</p>
+    <p><span class="chip {{ $daysLeft <= 30 ? 'warn' : '' }}">{{ $daysLeft < 0 ? 'Expired '.abs($daysLeft).' day(s) ago' : ($daysLeft === 0 ? 'Expires today' : $daysLeft.' day(s) remaining') }}</span></p>
+  @else
+    <p class="mut">No expiry date set. Contact the platform team to confirm your licence term.</p>
+  @endif
+  @if($upgrade)
+    <p class="mut">Latest package request · {{ $upgrade->subject }} · {{ ucfirst(str_replace('_', ' ', $upgrade->status)) }}</p>
+    @if($upgrade->upgrade_effective_on)<p class="mut">Upgrade effective · {{ $upgrade->upgrade_effective_on->format('d M Y') }}</p>@endif
+  @endif
+  @if($packages->isNotEmpty())
+    <form method="post" action="/settings/package-request" class="row">@csrf
+      <label class="f">Request a different package
+        <select name="package_id" required>
+          <option value="">Select package</option>
+          @foreach($packages as $option)
+            <option value="{{ $option->id }}">{{ $option->name }} · {{ $option->summary() }}</option>
+          @endforeach
+        </select>
+      </label>
+      <button type="submit">Request upgrade</button>
+    </form>
+    <p class="mut">The platform team will review your request and confirm pricing and expiry.</p>
+  @else
+    <p class="mut">No other packages are currently available. Contact the platform team for renewal or upgrades.</p>
+  @endif
+</div>
+<form method="post" action="/settings" enctype="multipart/form-data">@csrf
 <div class="card"><h3>Institute appearance</h3><p class="mut">Choose the accent used in your workspace, student portal and payment pages. Light and dark mode remain personal preferences.</p>
   <label class="f">Brand colour
     <input type="color" id="brandColor" name="brand_color" value="{{ old('brand_color', $s->brand_color ?: '#4f46e5') }}" style="width:80px;height:44px;padding:3px">
@@ -17,7 +50,11 @@
       <button type="button" class="brand-choice" data-brand-color="{{ $color }}" style="--swatch:{{ $color }}" aria-label="{{ $label }}" title="{{ $label }}"></button>
     @endforeach
   </div>
-  <div class="brand-preview" id="brandPreview"><span class="brand-preview-swatch"></span><div><b>Appearance preview</b><div class="mut">Buttons and accents use your chosen colour.</div></div><span class="brand-preview-button">Preview button</span></div>
+  <div class="brand-preview" id="brandPreview">
+    <span class="brand-preview-swatch" aria-hidden="true"></span>
+    <div><b>Selected colour</b><div class="mut">Save settings to apply this colour to your school.</div></div>
+    <output id="brandHex" for="brandColor" aria-live="polite"></output>
+  </div>
 </div>
 <div class="card"><h3>School emblem &amp; paid seal</h3><p class="mut">Shown on receipts, the parent portal and payment pages. Leave empty to use the built-in defaults; upload your own to replace them. PNG, JPG, WebP or SVG, max 300 KB.</p>
 <div class="row" style="align-items:flex-start;gap:36px">
@@ -69,10 +106,9 @@
 <script>
 const brandInput=document.getElementById('brandColor'), brandPreview=document.getElementById('brandPreview');
 function updateBrandPreview(){
- const color=brandInput.value, rgb=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
- const l=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
+ const color=brandInput.value;
  brandPreview.style.setProperty('--preview-color',color);
- brandPreview.style.setProperty('--preview-on',1.05/(l+.05)>=(l+.05)/.05?'#fff':'#000');
+ document.getElementById('brandHex').textContent=color.toUpperCase();
  document.querySelectorAll('[data-brand-color]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.brandColor===color)));
 }
 brandInput.addEventListener('input',updateBrandPreview);

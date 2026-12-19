@@ -1,9 +1,9 @@
 <?php
 namespace App\Http\Controllers;
 
-use App\Models\{CompanyActivity, CompanyPayment, CompanyTicket, Package, School, User};
+use App\Models\{CompanyActivity, CompanyPayment, CompanyTicket, Package, School, User, SalesLead};
 use App\Services\InstitutionOnboarding;
-use App\Services\PlatformCache;
+use App\Services\{PlatformCache, PackageUpgrade};
 use App\Models\CompanyTicketReply;
 use App\Support\CompanyPermissions as Permissions;
 use App\Support\FeedbackTypes;
@@ -17,6 +17,7 @@ class CompanyController extends Controller {
 
   public function dashboard() {
     $data = [];
+    if ($this->can('leads.view')) $data['newLeads'] = SalesLead::where('status', 'new')->count();
     if ($this->can('institutions.view')) {
       $data['institutions'] = School::count();
       $data['active'] = School::where('active', true)->where(fn ($q) => $q->whereNull('expires_on')->orWhereDate('expires_on', '>=', today()))->count();
@@ -110,7 +111,8 @@ class CompanyController extends Controller {
       ->when($d['status'] ?? null, fn ($q, $v) => $v === 'unresolved' ? $q->whereIn('status', ['open', 'in_progress']) : $q->where('status', $v))->orderByDesc('id')->paginate(25)->withQueryString();
     return view('company.support', ['tickets' => $tickets, 'canManage' => $this->can('support.manage'),
       'schools' => $this->can('support.manage') ? $this->pickerSchools() : collect(),
-      'types' => FeedbackTypes::LABELS, 'responses' => FeedbackTypes::RESPONSES]);
+      'types' => FeedbackTypes::LABELS, 'responses' => FeedbackTypes::RESPONSES,
+      'upgradePackages' => auth()->user()->isSuper() ? Package::where('active', true)->orderBy('name')->get() : collect()]);
   }
   public function createTicket(Request $r) {
     $schoolId = is_numeric($r->input('school_id')) ? (int) $r->input('school_id') : 0;
@@ -125,6 +127,7 @@ class CompanyController extends Controller {
     return redirect('/company/support')->with('ok', 'Support record created.');
   }
   public function updateTicket(Request $r, CompanyTicket $ticket) {
+    if ($ticket->upgrade_approved_at) return back()->withErrors(['package_id' => 'Approved upgrades are managed automatically.']);
     $d = $r->validate(['status' => 'required|in:open,in_progress,resolved']);
     DB::transaction(function () use ($ticket, $d) {
       $ticket->update($d);
@@ -132,6 +135,14 @@ class CompanyController extends Controller {
       PlatformCache::clear();
     });
     return redirect('/company/support')->with('ok', 'Status updated.');
+  }
+
+  public function approveUpgrade(Request $r, CompanyTicket $ticket, PackageUpgrade $upgrades) {
+    abort_unless($r->user()->isSuper(), 403);
+    $d = $r->validate(['package_id' => ['required', 'integer', Rule::exists('packages', 'id')->where('active', true)]]);
+    $upgrades->approve($ticket, Package::findOrFail($d['package_id']));
+    return redirect($r->input('return_to') === 'upgrades' ? '/super/upgrades' : '/company/support')
+      ->with('ok', 'Upgrade approved for the next payment date.');
   }
   public function replyTicket(Request $r, CompanyTicket $ticket) {
     $d = $r->validate(['body' => 'required|string|max:5000']);
@@ -174,7 +185,7 @@ class CompanyController extends Controller {
       'enabled' => 'required|boolean']);
     $permissions = array_values(array_unique($d['permissions'] ?? []));
     foreach ([['institutions.create', 'institutions.view'], ['payments.record', 'payments.view'],
-      ['support.manage', 'support.view']] as [$write, $read]) {
+      ['support.manage', 'support.view'], ['leads.manage', 'leads.view']] as [$write, $read]) {
       if (in_array($write, $permissions, true) && !in_array($read, $permissions, true)) {
         throw ValidationException::withMessages(['permissions' => 'Write permissions require their corresponding view permissions and institution access.']);
       }

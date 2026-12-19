@@ -44,8 +44,8 @@
 <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5V3h4M16 17l5-5-5-7M21 12H9"/></symbol>
 <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></symbol></svg>@php
 $L = fn($k) => \App\Support\Lbl::t($k);
-if ($u->role === 'superadmin') {
-  $groups = [['Platform', [['/super', 'Dashboard', 'home', 'super'], ['/super/schools', 'Schools', 'class', 'super/schools*'], ['/super/packages', 'Packages', 'rupee', 'super/packages*'], ['/announcements', 'Announcements', 'bell', 'announcements*']]]];
+  if ($u->role === 'superadmin') {
+    $groups = [['Platform', [['/super', 'Dashboard', 'home', 'super'], ['/super/schools', 'Schools', 'class', 'super/schools*'], ['/super/packages', 'Packages', 'rupee', 'super/packages*'], ['/super/upgrades', 'Upgrade requests', 'note', 'super/upgrades*'], ['/company/leads', 'Sales leads', 'users', 'company/leads*'], ['/super/website', 'Website content', 'note', 'super/website*'], ['/announcements', 'Announcements', 'bell', 'announcements*']]]];
 } elseif ($u->role === 'teacher') {
   $groups = [['My workspace', [['/classes', $L('classes'), 'class', 'classes*']]]];
 } else {
@@ -58,7 +58,7 @@ if ($u->role === 'superadmin') {
   if ($u->isAdmin()) $manage[] = ['/assistant', 'Automation Studio', 'star', 'assistant*'];
   $groups = [['Overview', [['/dashboard', 'Dashboard', 'home', 'dashboard'], ['/announcements', 'News', 'bell', 'announcements*']]]];
   if ($manage) $groups[] = ['Manage', $manage];
-  if ($u->isAdmin()) $groups[] = ['System', [['/settings', 'Settings', 'gear', 'settings']]];
+  if ($u->isAdmin()) $groups[] = ['System', [['/settings', 'Settings', 'gear', 'settings'], ['/licence', 'Licence & package', 'rupee', 'licence']]];
 }
 $pages = collect($groups)->flatMap(fn($g) => $g[1])->map(fn($i) => ['t' => $i[1], 'u' => $i[0], 'i' => $i[2]])->values();
 $pk = $u->isAdmin() ? $sc->package : null; $used = $pk ? \App\Models\Student::count() : 0;
@@ -72,10 +72,24 @@ $left = $sc->expires_on ? (int) today()->diffInDays($sc->expires_on, false) : nu
 @foreach($g[1] as $it)<a href="{{ $it[0] }}" class="{{ request()->is($it[3]) ? 'on' : '' }}" title="{{ $it[1] }}"><svg class="i"><use href="#i-{{ $it[2] }}"/></svg><span class="lbl">{{ $it[1] }}</span>@if($it[3] === 'announcements*')<span class="nb" id="railN" @if(!$__un) hidden @endif>{{ $__un }}</span>@endif</a>
 @endforeach
 @endforeach</nav>
-@if($pk)<div class="sb-card"><b>{{ $pk->name }} plan</b>
-@if($pk->student_limit)<div class="bar"><i style="width:{{ min(100, round($used * 100 / $pk->student_limit)) }}%"></i></div><div>{{ $used }} of {{ $pk->student_limit }} students</div>@else<div>{{ $used }} students · unlimited</div>@endif
-@if($left !== null && $left <= 30)<div style="margin-top:6px;color:{{ $left <= 7 ? '#fca5a5' : '#fcd34d' }}">{{ $left < 0 ? 'Expired' : ($left == 0 ? 'Ends today' : 'Ends in '.$left.' day'.($left == 1 ? '' : 's')) }}</div>@endif
-<div style="margin-top:6px"><a href="/settings">Manage →</a></div></div>@endif
+@if($u->isAdmin() && $schoolBrand)
+<div class="sb-card school-plan-card">
+  <b>{{ $pk ? $pk->name.' plan' : 'No package assigned' }}</b>
+  @if($pk?->student_limit)
+    <div class="bar"><i style="width:{{ min(100, round($used * 100 / $pk->student_limit)) }}%"></i></div>
+    <div>{{ $used }} of {{ $pk->student_limit }} students</div>
+  @elseif($pk)
+    <div>{{ $used }} students · unlimited</div>
+  @endif
+  @if($left !== null)
+    <div class="plan-expiry">{{ $left < 0 ? 'Licence expired' : ($left === 0 ? 'Expires today' : $left.' day'.($left === 1 ? '' : 's').' remaining') }}</div>
+    <div>Expires {{ $sc->expires_on->format('d M Y') }}</div>
+  @else
+    <div class="plan-expiry">No expiry date set</div>
+  @endif
+  <div style="margin-top:6px"><a href="/licence">Manage package →</a></div>
+</div>
+@endif
 </aside>
 <div id="sbBk"></div>
 <div class="main2">

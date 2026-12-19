@@ -13,6 +13,7 @@
 </header>
 <nav class="co-nav" aria-label="Company navigation">
   <a class="{{ request()->is('company') ? 'selected' : '' }}" href="/company">Overview</a>
+  @if($companyCan('leads.view'))<a class="{{ request()->is('company/leads*') ? 'selected' : '' }}" href="/company/leads">Sales leads</a>@endif
   @if($companyCan('institutions.view'))<a class="{{ request()->is('company/institutions*') ? 'selected' : '' }}" href="/company/institutions">Institutions</a>@endif
   @if($companyCan('payments.view'))<a class="{{ request()->is('company/payments*') ? 'selected' : '' }}" href="/company/payments">Payments</a>@endif
   @if($companyCan('payments.view'))<a class="{{ request()->is('company/invoices*') ? 'selected' : '' }}" href="/company/invoices">Invoices</a>@endif

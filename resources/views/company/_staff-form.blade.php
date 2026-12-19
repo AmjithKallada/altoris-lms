@@ -15,7 +15,7 @@
   <fieldset><legend>Workspace permissions</legend>
     <p class="muted">Department presets can be adjusted individually. Passwords require at least 12 characters.</p>
     <div class="permission-grid">
-    @foreach(['institutions' => 'Institutions', 'payments' => 'Finance', 'support' => 'Support'] as $prefix => $title)
+    @foreach(['institutions' => 'Institutions', 'payments' => 'Finance', 'support' => 'Support', 'leads' => 'Sales leads'] as $prefix => $title)
       <div class="permission-section"><b>{{ $title }}</b>
         @foreach($labels as $key => $label)
           @if(str_starts_with($key, $prefix.'.'))
@@ -33,7 +33,7 @@ document.querySelectorAll('.staff-form').forEach(form=>{
   const presets=@json($presets), department=form.querySelector('.department');
   const checks=form.querySelectorAll('[name="permissions[]"]');
   const byKey=Object.fromEntries([...checks].map(c=>[c.value,c]));
-  const dependencies={'institutions.create':['institutions.view'],'payments.record':['payments.view','institutions.view'],'support.manage':['support.view','institutions.view']};
+  const dependencies={'institutions.create':['institutions.view'],'payments.record':['payments.view','institutions.view'],'support.manage':['support.view','institutions.view'],'leads.manage':['leads.view']};
   department.addEventListener('change',()=>{
     if(department.value==='custom') return;
     checks.forEach(c=>c.checked=(presets[department.value]||[]).includes(c.value));

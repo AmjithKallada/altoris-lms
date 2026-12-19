@@ -22,6 +22,16 @@ Set `RUN_MIGRATIONS=true` to run migrations on container startup. Remove it afte
 
 For queued jobs, run a separate worker using `php artisan queue:work --tries=3` with the same environment and leave `RUN_MIGRATIONS` unset on the worker. Configure persistent storage or object storage for uploaded files that must survive deploys.
 
+## Package upgrades
+
+Run `php artisan migrate --force` after deploying the package upgrade changes. The upgrade request requires the new columns in `company_tickets`.
+
+School admins request a package from Licence & package. A superadmin approves it under Company → Support. The current licence expiry is treated as the next payment date. On that date the new package starts and expiry advances by one month or year according to its billing period. If the licence has already expired or has no expiry, approval takes effect immediately.
+
+Schedule `php artisan platform:apply-upgrades` daily on Render, or run Laravel’s scheduler. School requests also process due upgrades. Approval does not collect payment automatically.
+
+Run `php tests/package-upgrade.php` to check scheduling with an isolated SQLite database.
+
 ## Public website and search
 
 The home page, FAQ and feature pages publish canonical URLs, social previews and structured data. The sitemap is available at `/sitemap.xml` and crawler guidance at `/robots.txt`. Account and signed student pages receive a no-index response header.

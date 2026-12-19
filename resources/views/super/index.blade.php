@@ -4,6 +4,19 @@
   <div><div class="section-kicker">PLATFORM OVERVIEW</div><h2>Platform dashboard</h2><p class="sub">Monitor institutions, enrollment and billing across the platform.</p></div>
   <div class="platform-actions"><a class="btn alt" href="/company">Company workspace</a><a class="btn alt" href="/super/packages">Manage packages</a><a class="btn" href="/super/schools">School directory</a></div>
 </section>
+<div class="card platform-heading">
+  <div><h3>Website and sales</h3><p class="mut">Manage contact enquiries and view public pages.</p></div>
+  <div class="platform-actions">
+    <a class="btn" href="/company/leads">Sales leads</a>
+    <a class="btn alt" href="/super/website">Edit website content</a>
+    <a class="btn alt" href="/about">About us</a>
+    <a class="btn alt" href="/contact">Contact us</a>
+  </div>
+</div>
+<div class="card platform-heading">
+  <div><h3>Upgrade requests</h3><p class="mut">{{ $upgradeCount }} pending request(s)</p></div>
+  <a class="btn" href="/super/upgrades">Review requests</a>
+</div>
 <div class="platform-metrics">
   @foreach([['Schools', $total, 'class'], ['Active', $active, 'check'], ['Students', $studentTotal, 'users'], ['Est. monthly revenue', '₹'.number_format($mrr), 'rupee']] as [$label, $value, $icon])
     <div class="platform-metric"><span class="platform-icon"><svg class="i"><use href="#i-{{ $icon }}"/></svg></span><div><small>{{ $label }}</small><strong>{{ is_numeric($value) ? number_format($value) : $value }}</strong></div></div>
