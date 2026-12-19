@@ -1,0 +1,92 @@
+/* Classic academy palette */
+:root {
+  --font: "Segoe UI", Arial, sans-serif;
+  --bg: #f3f1eb;
+  --card: #fffdf8;
+  --ink: #243348;
+  --mut: #596574;
+  --bd: #d8d3c7;
+  --th: #ebe7dd;
+  --pri: #24476a;
+  --pri2: #e7edf2;
+  --pri3: #d8e3ed;
+  --grad: linear-gradient(135deg, #294d70, #19334e);
+  --sh: 0 2px 5px rgba(39, 42, 45, .07);
+  --sh2: 0 5px 14px rgba(39, 42, 45, .12);
+  color-scheme: light;
+}
+body::before { background: none; }
+h1,h2,h3,h4 { font-family: Georgia, "Times New Roman", serif; letter-spacing: 0; }
+.sb { background: #20364d; color: #d7dfE7; border-right: 3px solid #ae915d; }
+.sb .logo, .sb a.on, .hero2, .banner, .cls .ctop, .c1,.c2,.c3,.c4,.pi {
+  background: #294d70;
+  box-shadow: none;
+}
+.sb a { color: #d7dfe7; }
+.sb a.on { background: #375675; border-left: 3px solid #d2b477; }
+.sb-sec, .sb-name small { color: #b7c4d1; }
+.tb { background: var(--card); backdrop-filter: none; }
+.card,.kpi,.stat,.cls,.pc,.hero2,.banner,.hst div,.sb-card {
+  border-radius: 6px;
+  box-shadow: var(--sh);
+}
+.hero2 { background: #203b56; border-bottom: 3px solid #b79b65; }
+.hero2::before,.hero2::after { display: none; }
+.hero2 h1 { font-family: Georgia, "Times New Roman", serif; }
+.hst div { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.22); }
+button,.btn,input,select,textarea,.srch,.ib,.pf,.menu,dialog,.chip,.seg,.ic {
+  border-radius: 5px;
+}
+button,.btn { background: var(--pri); box-shadow: none; }
+button:hover,.btn:hover,.kpi:hover,.pc:hover,.cls:hover,.stat:hover { transform: none; }
+.kpi small .ic { border-radius: 4px; }
+.chip { border-radius: 4px; }
+th:first-child,th:last-child { border-radius: 0; }
+input:focus,select:focus,textarea:focus,:focus-visible {
+  outline: 2px solid #486d91;
+  outline-offset: 2px;
+  box-shadow: none;
+}
+main { animation: none; }
+.landing-classic .hero { background: #203b56; }
+.dashboard-hero { background: linear-gradient(115deg,#19334c 0%,#284b68 72%,#365b73 100%); padding: 32px clamp(22px,4vw,42px); }
+.hero-crest { position:absolute; width:185px; height:185px; right:24px; top:-48px; color:#e3c995; opacity:.20; pointer-events:none; }
+.dashboard-hero .eyebrow { color:#e3c995; letter-spacing:.12em; }
+.dashboard-hero .hst div { min-width:100px; background:rgba(255,255,255,.09); border-radius:6px; }
+.dashboard-hero .hbtns { gap:8px; }
+.dashboard-hero .btn.white { background:#f7edda; color:#203b56; }
+.dashboard-hero .btn.glass { background:transparent; border-color:#9cabb9; }
+.kpi { border-top:3px solid #52718a; padding:18px 20px; }
+.kpi:nth-child(2) { border-top-color:#4e806c; }
+.kpi:nth-child(3) { border-top-color:#a78b53; }
+.kpi:nth-child(4) { border-top-color:#906a59; }
+.kpi small .ic { background:#e4eaf0; color:#294d70; }
+.card h3,.card h2 { color:#243b50; }
+.card { border-color:#ded8cb; }
+.tabs { border-radius:6px; }
+.tabs a { border-radius:4px; }
+.tabs a.on { box-shadow:none; border-bottom:2px solid #a88c56; }
+.cls .ctop { border-bottom:3px solid #b79b65; }
+.cls,.pc,.kpi { transition:border-color .15s,box-shadow .15s; }
+.cls:hover,.pc:hover,.kpi:hover { box-shadow:var(--sh2); }
+.form-alert,.form-success { padding:12px 16px; margin-bottom:18px; border:1px solid #b85a4c; border-radius:6px; background:#fff1e9; color:#782e24; }
+.form-alert ul { margin:5px 0 0; padding-left:20px; }
+.form-success { background:#e6f1e9; border-color:#64836c; color:#254b35; }
+@media(max-width:600px) {
+  .hero-crest { width:110px; height:110px; right:8px; top:-20px; }
+  .dashboard-hero .hst { gap:6px; }
+  .dashboard-hero .hst div { min-width:0; padding:9px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; scroll-behavior:auto!important; }
+}
+.landing-classic .btn.p { background: #24476a; }
+.auth-classic { background: #f3f1eb; color: #243348; font-family: "Segoe UI", Arial, sans-serif; }
+.auth-classic .hero { background: #203b56; animation: none; }
+.auth-classic .hero::before,.auth-classic .hero::after { display: none; }
+.auth-classic button { background: #24476a; box-shadow: none; }
+.auth-classic input,.auth-classic select,.auth-classic button { border-radius: 5px; }
+.auth-classic a { color: #24476a; }
+.landing-classic { --bg: #f3f1eb; --mut: #596574; font-family: "Segoe UI", Arial, sans-serif; }
+.landing-classic .cardx,.landing-classic .mk,.landing-classic .btn { border-radius: 6px; }
+.landing-classic .hero { background: #203b56; }

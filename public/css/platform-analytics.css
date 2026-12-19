@@ -1,0 +1,17 @@
+.platform-chart-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.platform-chart-grid > .analytics-card { margin:0; min-width:0; }
+.platform-series-0 { background:#5275e8; }
+.platform-series-1 { background:#12a17c; }
+.platform-empty { font-size:13px; margin:8px 0; }
+.platform-chart-grid .column-plot { height:140px; }
+.platform-plot { display:flex; gap:8px; }
+.platform-plot .analytics-scroll { flex:1; min-width:0; }
+.platform-axis { height:140px; display:flex; flex-direction:column; justify-content:space-between; align-items:flex-end; color:var(--mut); font-size:10px; white-space:nowrap; }
+a.platform-metric { text-decoration:none; color:var(--ink); }
+a.platform-metric:hover { border-color:#5275e8; }
+@media(max-width:850px) {
+  .platform-chart-grid { grid-template-columns:1fr; }
+}
+@media(max-width:600px) {
+  .platform-chart-grid { gap:12px; }
+}

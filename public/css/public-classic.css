@@ -1,0 +1,12 @@
+.public-classic { background:#f3f1eb; color:#243348; font-family:"Segoe UI",Arial,sans-serif; }
+.public-classic h1,.public-classic h2,.public-classic h3 { font-family:Georgia,"Times New Roman",serif; }
+.public-classic .hd { background:linear-gradient(115deg,#19334c,#365b73); border-bottom:3px solid #b79b65; }
+.public-classic .tile,.public-classic .c,.public-classic .r { border-radius:6px; }
+.public-classic .tile,.public-classic .c { border:1px solid #ded8cb; background:#fffdf8; }
+.public-classic .btn,.public-classic button { background:#24476a; border-radius:5px; }
+.public-classic .amt,.public-classic .tot td { color:#24476a; }
+.public-classic .h { border-bottom-color:#b79b65; }
+.public-classic .chip { background:#e7edf2; color:#24476a; border-radius:4px; }
+@media print {
+  .public-classic { background:white; }
+}

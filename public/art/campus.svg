@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 460" fill="none">
+<defs>
+  <linearGradient id="roof" x2="1" y2="1"><stop stop-color="#f7fbff"/><stop offset="1" stop-color="#b6ccf9"/></linearGradient>
+  <linearGradient id="glass" x2="1" y2="1"><stop stop-color="#769cf7"/><stop offset=".48" stop-color="#315dd5"/><stop offset="1" stop-color="#173582"/></linearGradient>
+  <linearGradient id="side" x2="1" y2="1"><stop stop-color="#c0dcff"/><stop offset="1" stop-color="#668ae3"/></linearGradient>
+  <pattern id="grid" width="28" height="14" patternUnits="userSpaceOnUse"><path d="M0 7 14 0 28 7 14 14Z" stroke="#7095d4" stroke-opacity=".23"/></pattern>
+  <pattern id="windows" width="25" height="27" patternUnits="userSpaceOnUse">
+    <rect x="3" y="3" width="19" height="20" rx="1" fill="#3156b8"/>
+    <path d="M4 4h17L4 20Z" fill="#8cb7ff" opacity=".7"/>
+    <path d="M3 24h20" stroke="#f7fbff" stroke-width="2"/>
+  </pattern>
+  <pattern id="darkwindows" width="25" height="27" patternUnits="userSpaceOnUse">
+    <rect x="2" y="3" width="21" height="21" rx="1" fill="#183b9e"/>
+    <path d="M3 4h19L3 18Z" fill="#638eff" opacity=".8"/>
+  </pattern>
+  <pattern id="solar" width="15" height="12" patternUnits="userSpaceOnUse"><rect width="14" height="11" rx="1" fill="#3459c4"/><path d="M0 5h14M7 0v11" stroke="#82a5ff" stroke-width=".7"/></pattern>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="12"/></filter>
+  <g id="tree"><ellipse cx="0" cy="3" rx="15" ry="6" fill="#284a70" opacity=".2"/><path d="M0 3v-22" stroke="#506886" stroke-width="3"/><path d="M0-43c-18 9-18 26 0 34 18-8 18-25 0-34Z" fill="#59bca7"/><path d="M0-43c-18 9-18 26 0 34Z" fill="#82d7b8"/></g>
+</defs>
+<path d="m18 278 282-141 282 141-282 141Z" fill="#5072b5" opacity=".2" filter="url(#shadow)"/>
+<path d="m15 270 285 143 285-143v13L300 427 15 284Z" fill="#7895ce"/>
+<path d="m15 270 285-143 285 143-285 143Z" fill="#dce9fa"/>
+<path d="m15 270 285-143 285 143-285 143Z" fill="url(#grid)"/>
+<path d="m65 271 235-117 235 117-235 117Z" fill="#b8d9d8"/>
+<path d="m83 270 217-108 217 108-217 108Z" fill="#d4e9e6"/>
+<path d="m95 272 205-102 205 102-205 102Z" fill="url(#grid)"/>
+<path d="m108 261 192 96 196-98-196-98Z" fill="#587db5" opacity=".3" filter="url(#shadow)"/>
+<!-- Main building -->
+<path d="m120 150 180 90v105l-180-90Z" fill="url(#side)"/>
+<path d="m300 240 180-90v105l-180 90Z" fill="url(#glass)"/>
+<g transform="matrix(1 .5 0 1 120 150)"><rect x="5" y="8" width="170" height="93" fill="url(#windows)"/><path d="M0 35h180M0 65h180M0 97h180" stroke="#e6efff" stroke-width="4"/><path d="M0 102h180" stroke="#7091d2" stroke-width="5"/></g>
+<g transform="matrix(1 -.5 0 1 300 240)"><rect x="4" y="8" width="172" height="93" fill="url(#darkwindows)"/><path d="M0 35h180M0 65h180M0 97h180" stroke="#96b5ff" stroke-width="4"/><path d="M0 102h180" stroke="#4567b9" stroke-width="5"/></g>
+<path d="m120 150 180-90 180 90-180 90Z" fill="url(#roof)" stroke="#e9f3ff" stroke-width="3"/>
+<path d="m133 150 167-83 167 83-167 84Z" fill="#a7bfee"/>
+<path d="m146 150 154-77 154 77-154 77Z" fill="#d7e4fc"/>
+<path d="m171 148 61-31 57 28-61 31Z" fill="url(#solar)" stroke="#f3f7ff" stroke-width="3"/>
+<path d="m240 113 59-29 58 29-59 30Z" fill="url(#solar)" stroke="#f3f7ff" stroke-width="3"/>
+<!-- Raised skylight -->
+<path d="m260 155 40 20v-19l-40-20Z" fill="#7596df"/>
+<path d="m300 175 65-32v-19l-65 32Z" fill="#365bc1"/>
+<path d="m260 136 65-32 40 20-65 32Z" fill="#f3f8ff"/>
+<path d="m269 136 56-28 31 16-56 28Z" fill="#81acf9"/>
+<path d="m280 131 31 15m-17-22 31 15m-17-22 31 15" stroke="#d9eaff" stroke-width="2"/>
+<!-- Entrance canopy -->
+<path d="m233 286 67 34 40-20-67-34Z" fill="#edf5ff"/>
+<path d="m233 286 67 34v5l-67-34Z" fill="#92ace3"/>
+<path d="m300 320 40-20v5l-40 20Z" fill="#5077cb"/>
+<path d="M241 294v23m57 8v24m34-43v24" stroke="#6783be" stroke-width="4"/>
+<path d="m235 324 64 32 45-22-65-32" stroke="#b3cbea" stroke-width="3"/>
+<path d="m250 348 51 26 51-26" stroke="#f4f9ff" stroke-width="6"/>
+<use href="#tree" x="91" y="262"/><use href="#tree" x="112" y="280"/>
+<use href="#tree" x="159" y="306"/><use href="#tree" x="453" y="294"/>
+<use href="#tree" x="478" y="279"/><use href="#tree" x="500" y="265"/>
+<path d="m175 325 24 12 12-6-24-12Z" fill="#8faed8"/><path d="m391 324 25-13 9 5-25 13Z" fill="#8faed8"/>
+</svg>

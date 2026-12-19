@@ -1,0 +1,1 @@
+<span class="brand"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="currentColor" fill-opacity=".16"/><path d="M11 26l9-9 9 9M11 18l9-9 9 9" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><b>{{ \App\Support\Brand::NAME }}</b></span>
