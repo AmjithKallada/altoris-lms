@@ -5,6 +5,23 @@ Install: bash altiora-install.sh myschool
 Update an existing project (run inside it): bash ../altiora-install.sh --update
 Super admin: php artisan super:create you@example.com YourPassword
 
+## Deploy on Render
+
+Create a Render PostgreSQL database and a Web Service from this repository. Select the Docker runtime and use the root `Dockerfile`.
+
+Set these environment variables in the web service.
+
+- `APP_ENV=production`
+- `APP_DEBUG=false`
+- `APP_KEY` set to the output of `php artisan key:generate --show`
+- `APP_URL` set to the public HTTPS URL
+- `DB_CONNECTION=pgsql`
+- `DB_URL` set to the database's internal connection URL
+
+Set `RUN_MIGRATIONS=true` to run migrations on container startup. Remove it after the initial deployment if you run migrations separately. The container listens on Render's `PORT` variable.
+
+For queued jobs, run a separate worker using `php artisan queue:work --tries=3` with the same environment and leave `RUN_MIGRATIONS` unset on the worker. Configure persistent storage or object storage for uploaded files that must survive deploys.
+
 ## Public website and search
 
 The home page, FAQ and feature pages publish canonical URLs, social previews and structured data. The sitemap is available at `/sitemap.xml` and crawler guidance at `/robots.txt`. Account and signed student pages receive a no-index response header.
