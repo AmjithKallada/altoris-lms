@@ -9,7 +9,7 @@
     'seoPath' => '/', 'schema' => [\App\Support\PublicSeo::website(), \App\Support\PublicSeo::software()]
   ])
   @include('partials.favicon')
-  <link rel="stylesheet" href="/css/product-site.css?v=4">
+  <link rel="stylesheet" href="/css/product-site.css?v=5">
   @include('partials.theme-head')
   <script src="/js/product-site.js?v=2" defer></script>
 </head>
@@ -142,15 +142,25 @@
       <div class="pricing-grid">
         @forelse($packages as $p)
           <article class="plan-card">
-            <div class="plan-type">{{ $p->pricing === 'per_student' ? 'Per student' : 'Flat price' }}</div>
+            <div class="plan-type">{{ $p->kindLabel() }}</div>
             <h3>{{ $p->name }}</h3>
-            <div class="plan-price">@if((float) $p->price === 0.0)Free @else ₹{{ rtrim(rtrim(number_format($p->price, 2, '.', ''), '0'), '.') }} @endif</div>
-            <p class="plan-period">/ {{ $p->pricing === 'per_student' ? 'student / ' : '' }}{{ $p->period === 'yearly' ? 'year' : 'month' }}</p>
+            @if($p->isCustom())
+              <div class="plan-price">Let’s talk</div>
+              <p class="plan-period">Agreed for your institution</p>
+            @else
+              <div class="plan-price">@if((float) $p->price === 0.0)Free @else ₹{{ rtrim(rtrim(number_format($p->price, 2, '.', ''), '0'), '.') }} @endif</div>
+              <p class="plan-period">/ {{ $p->pricing === 'per_student' ? 'student / ' : '' }}{{ $p->period === 'yearly' ? 'year' : 'month' }}</p>
+            @endif
             <p>{{ $p->description }}</p>
             <ul><li>{{ $p->student_limit ? 'Up to '.number_format($p->student_limit).' students' : 'Unlimited students' }}</li>
-              @if($p->pricing === 'per_student' && $p->min_price > 0)<li>Minimum ₹{{ number_format($p->min_price) }} per {{ $p->period === 'yearly' ? 'year' : 'month' }}</li>@endif
+              @if($p->isCustom())<li>Price set with the platform team</li>
+              @elseif($p->pricing === 'per_student' && $p->min_price > 0)<li>Minimum ₹{{ number_format($p->min_price) }} per {{ $p->period === 'yearly' ? 'year' : 'month' }}</li>@endif
             </ul>
-            <a class="site-button outline" href="/register">Start trial <span aria-hidden="true">→</span></a>
+            @if($p->isCustom())
+              <a class="site-button outline" href="/contact">Talk to us <span aria-hidden="true">→</span></a>
+            @else
+              <a class="site-button outline" href="/register">Start trial <span aria-hidden="true">→</span></a>
+            @endif
           </article>
         @empty
           <p>Plans are being prepared. You can still <a href="/register">create an account</a>.</p>

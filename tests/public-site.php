@@ -18,7 +18,7 @@ function sitePage($http, $path) {
 }
 $html = sitePage($http, '/');
 foreach (['product-preview', 'tab-overview', 'tab-attendance', 'tab-fees', 'tab-schedule', 'id="features"',
-  'id="for"', 'id="pricing"', '/register?type=college', 'product-site.css', 'product-site.js'] as $needle) {
+  'id="for"', 'id="pricing"', 'Let’s talk', 'href="/contact"', '/register?type=college', 'product-site.css', 'product-site.js'] as $needle) {
   if (!str_contains($html, $needle)) throw new RuntimeException("Missing landing content: $needle");
 }
 $register = sitePage($http, '/register?type=college');

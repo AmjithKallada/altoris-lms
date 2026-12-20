@@ -9,7 +9,7 @@ return [
     ['Can families view student progress?', 'The institution can share a signed student portal link showing attendance, marks, homework, achievements and fee information. The link provides access to that student’s portal, so share it only with intended recipients.'],
     ['Can ALTIORA track fees and payments?', 'Administrators and accountants can create student fees, record payments and issue receipts. Institutions can configure UPI payment details and share reminders through enabled notification channels.'],
     ['Does ALTIORA send WhatsApp, SMS or email updates?', 'Notifications can use enabled email, SMS or WhatsApp channels. Delivery depends on institution settings, recipient contact details and the configured mail or messaging providers.'],
-    ['How is pricing calculated?', 'Available plans are shown on the pricing section of the home page. Plans may have a flat monthly or yearly price, or a per-student price with a minimum charge.'],
+    ['How is pricing calculated?', 'Available plans are shown on the pricing section of the home page. Plans may have a flat monthly or yearly price, a per-student price with a minimum charge, or a custom quote agreed for your institution.'],
     ['Can colleges and tuition centres use their own terminology?', 'Yes. Institution types adapt labels such as classes, courses, batches, teachers and terms to suit the selected institution type.'],
   ],
   'faq_categories' => [

@@ -123,8 +123,10 @@ class SuperController extends Controller {
   public function packages() { return view('super.packages', ['packages' => Package::withCount('schools')->orderBy('id')->get()]); }
 
   private function pkg(Request $r): array {
-    $d = $r->validate(['name' => 'required|max:60', 'description' => 'nullable|max:200', 'pricing' => 'required|in:flat,per_student', 'price' => 'required|numeric|min:0',
+    $d = $r->validate(['name' => 'required|max:60', 'description' => 'nullable|max:200', 'pricing' => 'required|in:flat,per_student,custom',
+      'price' => 'nullable|numeric|min:0|required_unless:pricing,custom',
       'min_price' => 'nullable|numeric|min:0', 'period' => 'required|in:monthly,yearly', 'student_limit' => 'nullable|integer|min:1']);
+    if ($d['pricing'] === 'custom') { $d['price'] = 0; $d['min_price'] = null; }
     return $d + ['active' => $r->boolean('active')];
   }
   public function createPackage(Request $r) { Package::create($this->pkg($r)); PlatformCache::clear(); return response()->json(['msg' => 'Package created']); }

@@ -12,7 +12,7 @@
 <div class="package-grid" id="packageCards">
 @forelse($packages as $p)
   <article class="card package-card">
-    <div class="package-card-head"><h3>{{ $p->name }}</h3><span class="chip {{ $p->pricing === 'flat' ? '' : 'ok' }}">{{ $p->pricing === 'flat' ? 'Flat price' : 'Per student' }}</span></div>
+    <div class="package-card-head"><h3>{{ $p->name }}</h3><span class="chip {{ $p->pricing === 'flat' ? '' : 'ok' }}">{{ $p->kindLabel() }}</span></div>
     <div class="package-price">{{ $p->summary() }}</div>
     <p class="package-description">{{ $p->description ?: 'No description' }}</p>
     <div class="package-tags"><span class="chip">{{ $p->student_limit ? 'Up to '.$p->student_limit.' students' : 'Unlimited students' }}</span><span class="chip">{{ $p->schools_count }} school(s)</span>@unless($p->active)<span class="chip warn">Hidden</span>@endunless</div>
@@ -33,9 +33,9 @@
 
 <dialog id="pDlg"><h3 id="pT">New package</h3><input type="hidden" id="p_id">
 <label class="f">Name<input id="p_name" placeholder="Standard"></label><label class="f">Description<input id="p_desc" maxlength="200"></label>
-<div class="row"><label class="f" style="flex:1">Pricing<select id="p_pricing"><option value="flat">Flat price</option><option value="per_student">Per student</option></select></label>
+<div class="row"><label class="f" style="flex:1">Pricing<select id="p_pricing"><option value="flat">Flat price</option><option value="per_student">Per student</option><option value="custom">Custom quote</option></select></label>
 <label class="f" style="flex:1">Billing<select id="p_period"><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></label></div>
-<div class="row"><label class="f" style="flex:1"><span id="priceLbl">Price (₹)</span><input id="p_price" type="number" min="0" step="0.01"></label>
+<div class="row" id="priceRow"><label class="f" style="flex:1"><span id="priceLbl">Price (₹)</span><input id="p_price" type="number" min="0" step="0.01"></label>
 <label class="f pmin" style="flex:1">Minimum charge (₹)<input id="p_min" type="number" min="0" step="0.01"></label></div>
 <label class="f">Student limit (blank = unlimited)<input id="p_cap" type="number" min="1"></label>
 <label><input type="checkbox" id="p_active" checked> Active (available to assign)</label>
@@ -53,14 +53,14 @@ function packageView(mode){
 }
 document.querySelectorAll('[data-package-view]').forEach(b=>b.addEventListener('click',()=>packageView(b.dataset.packageView)));
 try{if(localStorage.getItem('packageView')==='table')packageView('table')}catch(e){}
-function pv(){const m=$('#p_pricing').val(),pr=+$('#p_price').val()||0,mn=+$('#p_min').val()||0,per=$('#p_period').val()=='yearly'?'year':'month';
- $('.pmin').toggle(m=='per_student');$('#priceLbl').text(m=='flat'?'Price (₹)':'Price per student (₹)');
- $('#pv').text(m=='flat'?'Every school pays '+fmt(pr)+' / '+per:'100 students → '+fmt(Math.max(mn,pr*100))+' · 500 students → '+fmt(Math.max(mn,pr*500))+' / '+per)}
+function pv(){const m=$('#p_pricing').val(),pr=+$('#p_price').val()||0,mn=+$('#p_min').val()||0,per=$('#p_period').val()=='yearly'?'year':'month',custom=m==='custom';
+ $('#priceRow').toggle(!custom);$('.pmin').toggle(m=='per_student');$('#priceLbl').text(m=='flat'?'Price (₹)':'Price per student (₹)');
+ $('#pv').text(custom?'Each school is billed at its agreed custom price':m=='flat'?'Every school pays '+fmt(pr)+' / '+per:'100 students → '+fmt(Math.max(mn,pr*100))+' · 500 students → '+fmt(Math.max(mn,pr*500))+' / '+per)}
 $('#p_pricing,#p_price,#p_min,#p_period').on('input change',pv);
 function openP(p){p=p||{};$('#pT').text(p.id?'Edit package':'New package');$('#p_id').val(p.id||'');$('#p_name').val(p.name||'');$('#p_desc').val(p.description||'');
  $('#p_pricing').val(p.pricing||'flat');$('#p_period').val(p.period||'monthly');$('#p_price').val(p.price||'');$('#p_min').val(p.min_price||'');$('#p_cap').val(p.student_limit||'');$('#p_active').prop('checked',p.id?!!p.active:true);pv();$('#pDlg')[0].showModal()}
 $('#pNew').click(()=>openP());$('.pEdit').click(function(){openP($(this).data('p'))});
-$('#pSave').click(()=>{const id=$('#p_id').val();post('/super/packages'+(id?'/'+id:''),{name:$('#p_name').val(),description:$('#p_desc').val(),pricing:$('#p_pricing').val(),period:$('#p_period').val(),price:$('#p_price').val(),min_price:$('#p_min').val(),student_limit:$('#p_cap').val(),active:$('#p_active').is(':checked')?1:0},rl)});
+$('#pSave').click(()=>{const id=$('#p_id').val(),pricing=$('#p_pricing').val();post('/super/packages'+(id?'/'+id:''),{name:$('#p_name').val(),description:$('#p_desc').val(),pricing,period:$('#p_period').val(),price:pricing==='custom'?0:$('#p_price').val(),min_price:pricing==='per_student'?$('#p_min').val():'',student_limit:$('#p_cap').val(),active:$('#p_active').is(':checked')?1:0},rl)});
 $('.pDel').click(async function(){if(await confirmAction('Delete this package?'))post('/super/packages/'+$(this).data('id')+'/delete',{},rl)});
 </script>@endpush
 @endsection
