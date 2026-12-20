@@ -1,4 +1,4 @@
-FROM php:8.3-apache-bookworm AS php-runtime
+FROM php:8.4-apache-bookworm AS php-runtime
 ENV PORT=10000
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libpq-dev libzip-dev libonig-dev libicu-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev \
